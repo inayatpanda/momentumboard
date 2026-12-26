@@ -3368,8 +3368,8 @@ export async function buildBoard(
   // is not evidence about the engine either way.
   const stale = new Map<string, string>()
   if (deps.latestQuote) {
-    await mapLimit(board.filter(b => !b.shadow && b.cohort !== 'crypto'), 6, async row => {
-      const quote = row.watchOnly ? null : await deps.latestQuote!(row.sym).catch(() => null)
+    await mapLimit(board.filter(b => !b.shadow && !b.watchOnly && b.cohort !== 'crypto'), 6, async row => {
+      const quote = await deps.latestQuote!(row.sym).catch(() => null)
       const why = staleReason(row, candleMap.get(row.sym), quote, nowSec)
       if (!why) return
       stale.set(row.id, why)

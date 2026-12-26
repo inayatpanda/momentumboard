@@ -173,6 +173,12 @@ describe('Research2 — the AI summary card', () => {
     expect(await within(card).findByText(/For Thu, 24 Dec\. Written from the app’s own figures, without AI\./)).toBeInTheDocument()
   })
 
+  it('claims a check only for the summary that is checked', async () => {
+    await seed('research:aiRead', { text: 'The market rose.', provider: 'groq', at: Math.floor(Date.now() / 1000) })
+    withRouter()
+    expect(await screen.findByText('Written by AI (groq). Not a prediction, not advice.')).toBeInTheDocument()
+  })
+
   it('carries no stamp when there is no read to date', async () => {
     await seed('research:aiRead', { unconfigured: true, at: Math.floor(Date.now() / 1000) - 7200 })
     withRouter()

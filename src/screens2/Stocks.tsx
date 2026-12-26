@@ -73,8 +73,8 @@ export default function Stocks() {
   const [query, setQuery] = useState('')
   const [searchError, setSearchError] = useState(false)
   const [items, setItems] = useState<WatchItem[]>([])
-  // a phone shows six, then a button; a wide screen has room for the whole list
-  const cap = useWide(1200) ? 30 : 6
+  // a phone shows six, then a button; a wide screen has room for six rows of three
+  const cap = useWide(1200) ? 18 : 6
   const [watchLoaded, setWatchLoaded] = useState(false)
   const [section, updateSection] = useState<StockSection>(() => sectionFromSearch(search))
   useEffect(() => { updateSection(sectionFromSearch(search)) }, [search])

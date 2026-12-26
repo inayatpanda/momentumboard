@@ -89,10 +89,11 @@ function LiveLine({ row, quote, now }: { row: EnginePrediction; quote: Quote; no
 // It used to be duplicated here, and the duplicate had drifted (Task 17 review).
 
 /** What the app said, beside what the same odds have really been worth. An idea
- * is never shown with its stated odds alone. */
+ * is never shown with its stated odds alone, except where there is no record
+ * to set beside them: coins are not in it, and it may still be loading. */
 function OddsLine({ row, trial }: { row: EnginePrediction; trial?: TrialRecord | null }) {
   const real = realOdds(trial, row.probability)
-  return <p className="cc-odds">The app puts it at <b className="num">{Math.round(row.probability * 100)} in 100</b>. {real ? <>Ideas like this came good <b className="num">{real.inHundred} times in 100</b>.</> : 'Too few like it have been marked to check that.'}</p>
+  return <p className="cc-odds">The app puts it at <b className="num">{Math.round(row.probability * 100)} in 100</b>.{' '}{!trial ? null : real ? <>Ideas like this came good <b className="num">{real.inHundred} times in 100</b>.</> : 'Too few like it have been marked to check that.'}</p>
 }
 
 // `spark` is an OPTIONAL second prop, not part of the row: the board slice

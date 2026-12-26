@@ -17,6 +17,8 @@ const Svg = ({ d }: { d: string }) => (
   </svg>
 )
 const IconGate = () => <Svg d="M4 21V9l8-6 8 6v12M4 21h16M9 21v-6h6v6M4 9h16" />
+const IconRecord = () => <Svg d="M5 4h14v16H5zM8 12l3 3 5-6" />
+const IconChart = () => <Svg d="M4 20h16M7 16v-4m5 4V6m5 10v-7" />
 const IconNews = () => <Svg d="M4 5h13v14H6a2 2 0 01-2-2V5zm13 4h3v8a2 2 0 01-2 2M7 9h7M7 13h7M7 17h4" />
 const IconCalendar = () => <Svg d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM8 3v4m8-4v4M3 10h18" />
 /** A speech bubble: The street is what other people said. */
@@ -88,6 +90,11 @@ export default function More() {
           railOnly), so ≥1024px CSS hides the whole group — owner 2026-08-17:
           nothing may be listed twice on one screen. On the phone this group
           is these pages' only home. */}
+      <div className="menu-group on-rail">
+        <div className="menu-title">Record</div>
+        <Row href="/record" icon={<IconRecord />} label="Results" sub="How every idea has done so far" />
+        <Row href="/analytics" icon={<IconChart />} tint="accent" label="Analytics" sub="Your list compared, stock by stock" />
+      </div>
       <div className="menu-group on-rail">
         <div className="menu-title">Reading</div>
         <Row href="/more/street" icon={<IconQuote />} tint="accent" label="YouTube & social" sub="Channel views, video summaries and stock mentions" />

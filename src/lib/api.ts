@@ -153,8 +153,14 @@ export async function apiLlmGet<T>(path: string, keyOverride?: string): Promise<
   return requestEnvelope(path, { 'x-app-token': getToken() ?? '', ...(await deviceLlmHeader(keyOverride)) }, 90_000)
 }
 
-export const getQuotes = (symbols: string[]) =>
-  apiGet<{ quotes: (Quote | null)[] }>(`/api/market?type=quote&symbols=${symbols.join(',')}`).then(d => d.quotes)
+/** Six to a request: each stock can cost the server four calls of its own, six
+ * if the first try fails, and one request may make fifty. */
+const QUOTES_AT_ONCE = 6
+export const getQuotes = async (symbols: string[]): Promise<(Quote | null)[]> => {
+  const parts: string[][] = []
+  for (let i = 0; i === 0 || i < symbols.length; i += QUOTES_AT_ONCE) parts.push(symbols.slice(i, i + QUOTES_AT_ONCE))
+  return (await Promise.all(parts.map(p => apiGet<{ quotes: (Quote | null)[] }>(`/api/market?type=quote&symbols=${p.join(',')}`).then(d => d.quotes)))).flat()
+}
 
 export const getCandles = (symbol: string, range = '1y') =>
   apiGet<{ candles: Candle[]; quote: Quote }>(`/api/market?type=candles&symbol=${encodeURIComponent(symbol)}&range=${range}`)

@@ -181,7 +181,9 @@ export function dropDayCount(text: string): string {
         if (!/drought/i.test(sentence)) return sentence
         if (/^\s*["“]?(?:today|this)\s+(?:marks|is)\b/i.test(sentence)) return ''
         const kept = sentence.replace(DAY_COUNT, '').replace(AND_A_DROUGHT, '')
-        return /drought/i.test(kept) ? '' : kept
+        // "Day 12 of our drought continues as oil rose" leaves only a tail
+        const tail = /^\s*["“]?[a-z]/.test(kept) && !/^\s*["“]?[a-z]/.test(sentence)
+        return tail || /drought/i.test(kept) ? '' : kept
       })
       .join('')
       .trim())

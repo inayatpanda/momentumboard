@@ -54,6 +54,32 @@ describe('Today', () => {
     expect(await screen.findByText(/No price yet for GHOST/)).toBeInTheDocument()
   })
 
+  it('draws the others at once when one stock has no prices, and keeps them there', async () => {
+    await follow('UPCO', 'GHOST')
+    show()
+    await screen.findByRole('heading', { level: 1, name: '1 above water, 0 below' })
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(screen.getByRole('heading', { level: 1, name: '1 above water, 0 below' })).toBeInTheDocument()
+  })
+
+  it('stops loading when there is nothing to compare', async () => {
+    await follow('SPY')
+    show()
+    expect(await screen.findByText(/The promenade is the market fund you follow/)).toBeInTheDocument()
+  })
+
+  it('says so, and offers to try again, when the market itself has no prices', async () => {
+    const spy = series.SPY; delete series.SPY
+    try {
+      await follow('UPCO')
+      show()
+      expect(await screen.findByText(/The market’s own prices could not be loaded/)).toBeInTheDocument()
+      series.SPY = spy
+      fireEvent.click(screen.getByRole('button', { name: 'Retry market prices' }))
+      expect(await screen.findByRole('heading', { level: 1, name: '1 above water, 0 below' })).toBeInTheDocument()
+    } finally { series.SPY = spy }
+  })
+
   it('invites the first stock when the list is empty', async () => {
     show()
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Build your skyline' })).toBeInTheDocument())

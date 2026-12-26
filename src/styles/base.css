@@ -434,22 +434,6 @@ p {
 .v2 .pressable:active {
   transform: scale(0.985);
 }
-
-/* --- today ------------------------------------------------------------------
-   The home screen (plan Task 13): Today's own layout classes, on top of the
-   primitives above (.card, .pill, .convbar, .hrail, .sec-label, .pressable,
-   .skeleton). Tokens only — every colour comes from tokens.css. */
-.v2 .today-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.v2 .today-head h1 {
-  font-size: 22px;
-  margin: 0;
-}
 /* THE TIME-AWARENESS LINE (dynamism wave). Under the page heading on Today and
    Stocks: quiet by construction — dim, small, no chrome — because it is context
    for everything below it, never an announcement. `data-session` is there for a
@@ -2288,32 +2272,6 @@ p {
   cursor: pointer;
 }
 
-/* the paper, COLLAPSED by default (owner iteration 2): a 70vh iframe is not a
-   landing surface. The summary is the whole tap target. */
-.v2 details.itl-paper > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  list-style: none;
-}
-.v2 details.itl-paper > summary::-webkit-details-marker {
-  display: none;
-}
-.v2 .itl-paper-title {
-  margin: 0;
-}
-.v2 .itl-paper-cta {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--accent);
-  flex-shrink: 0;
-}
-.v2 .itl-paper-body {
-  margin-top: 12px;
-}
-
 /* The paper: one reader for all three daily editions. The controls are a grid,
    not a horizontal scroller, so the same hierarchy survives on a 390px phone. */
 .v2 .paper2-editions {
@@ -2775,11 +2733,6 @@ p {
   border-color: var(--accent);
   outline: none;
 }
-.v2 .set-in.set-cap {
-  width: 104px;
-  text-align: right;
-  padding: 8px 11px;
-}
 .v2 .set-unlock {
   display: flex;
   flex-direction: column;
@@ -2797,10 +2750,6 @@ p {
   line-height: 1.5;
   margin: 0;
   padding: 6px 16px 12px;
-}
-.v2 .icon-tile.set-glyph {
-  font-weight: 700;
-  font-size: 16px;
 }
 
 /* --- buttons: mini/ghost + full-width primary ------------------------------ */
@@ -3095,9 +3044,6 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v2 .desk2-drawer {
-    animation: none;
-  }
   /* the busy bar still SHOWS — it is the only signal that a fetch is running —
      it simply stops sweeping (dynamism wave) */
   .v2 .rf-bar-busy {
@@ -3182,7 +3128,6 @@ p {
 .stocks-title,.discovery-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; }
 .v2 .stocks-title h1 { margin:2px 0 10px; font-size:34px; letter-spacing:-1.2px; }
 .stocks-eyebrow { color:var(--text-dim); font-size:13px; font-weight:700; letter-spacing:1.4px; margin:8px 0 0; }
-.stocks-channel-link { font-size:13.5px; text-decoration:none; color:var(--accent); white-space:nowrap; }
 .stocks-tabs { display:flex; gap:4px; padding:4px; margin:20px 0 24px; border-radius:14px; background:var(--surface-2,rgba(125,140,160,.09)); }
 .stocks-tabs button { flex:1; border:0; border-radius:10px; min-height:42px; background:transparent; color:var(--text-dim); font-weight:650; font-size:15.5px; }
 .stocks-tabs button[aria-selected="true"] { background:var(--surface-1); color:var(--text); box-shadow:0 2px 8px #0000000a; }

@@ -56,7 +56,7 @@ export function TrialPanel({ trial, error, refresh, refreshing, full = false, or
   /** How often any stock at all passes the same test, as a share. */
   ordinary?: number | null
 }) {
-  if (!trial) return <DataStatus label="Trial record" error={error ?? null} refresh={refresh} refreshing={refreshing} />
+  if (!trial) return <><DataStatus label="Trial record" error={error ?? null} refresh={refresh} refreshing={refreshing} />{!full && <Link href="/record" className="home-more">See every result</Link>}</>
   const verdict = trialVerdict(trial)
   return (
     <section className={full ? 'trial trial-full' : 'trial'} aria-label="Trial record">

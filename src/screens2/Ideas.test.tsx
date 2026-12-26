@@ -1068,6 +1068,14 @@ describe('Today', () => {
 })
 
 
+describe('the odds line', () => {
+  it('says nothing about past ideas until the record is there', () => {
+    withRouter(<CallCard row={mkRow()} />)
+    expect(screen.getByText(/The app puts it at/)).toBeInTheDocument()
+    expect(screen.queryByText(/Too few like it/)).toBeNull()
+  })
+})
+
 describe('an idea the price had already overtaken', () => {
   it('leaves the ideas and is said to be gone, with the reason', async () => {
     const gone = { ...mkRow(), id: 'gone', sym: 'IMB.L', name: 'Imperial Brands', watchOnly: true, staleReason: 'Price already past its target when the list was made' }

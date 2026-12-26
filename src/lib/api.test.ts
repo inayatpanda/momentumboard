@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { apiGet, apiUrl, setToken, type EngineData } from './api'
+import { apiGet, apiUrl, getQuotes, setToken, type EngineData } from './api'
 
 beforeEach(() => {
   localStorage.clear()
@@ -124,5 +124,20 @@ describe('the EngineData scorecard type', () => {
       totalGraded: 3,
     }
     expect(card.bySetup!.continuation.hits).toBe(2)
+  })
+})
+
+describe('getQuotes', () => {
+  it('asks for six at a time and hands them back in the order asked', async () => {
+    const asked: number[] = []
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async url => {
+      const syms = new URL(String(url), 'http://x').searchParams.get('symbols')!.split(',')
+      asked.push(syms.length)
+      return new Response(JSON.stringify({ ok: true, data: { quotes: syms.map(symbol => ({ symbol })) } }))
+    })
+    const list = Array.from({ length: 15 }, (_, i) => `S${i}`)
+    expect((await getQuotes(list)).map(q => q?.symbol)).toEqual(list)
+    expect(asked).toEqual([6, 6, 3])
+    spy.mockRestore()
   })
 })

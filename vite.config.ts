@@ -36,7 +36,7 @@ export default defineConfig({
         // first-visit-then-offline install fails its import (codex cutover
         // review #5). Manifest icons + manifest.webmanifest are auto-added by
         // VitePWA — globbing them too precached each twice.
-        globPatterns: ['index.html', 'assets/index-*.js', 'assets/react-*.js', 'assets/data-*.js', 'assets/workbox-window*.js', 'assets/index-*.css', 'fonts/*.woff2', 'apple-touch-icon.png'],
+        globPatterns: ['index.html', 'assets/index-*.js', 'assets/react-*.js', 'assets/data-*.js', 'assets/workbox-window*.js', 'assets/index-*.css', 'assets/HomeBelow-*.js', 'fonts/*.woff2', 'apple-touch-icon.png'],
       },
       manifest: {
         id: '/',

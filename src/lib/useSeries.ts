@@ -25,7 +25,10 @@ export function useSeries(symbols: readonly string[], range = '3mo') {
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, list.length) }, async () => {
       while (next < list.length && run.current === mine) {
         const sym = list[next++]
-        try { put(sym, await revalidate(`candles:${sym}:${range}`, () => getCandles(sym, range), { force })) } catch { bad.push(sym) }
+        const got = await revalidate(`candles:${sym}:${range}`, () => getCandles(sym, range), { force }).catch(() => null)
+        put(sym, got)
+        // no prices is an answer too, told as it arrives so nobody waits for it
+        if (!got?.candles?.length) { bad.push(sym); if (run.current === mine) setFailed(f => (f.includes(sym) ? f : [...f, sym])) }
       }
     }))
     if (run.current === mine) { setFailed(bad); setBusy(false); loading.current = false }

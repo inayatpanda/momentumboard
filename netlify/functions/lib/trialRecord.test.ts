@@ -92,6 +92,7 @@ describe('the paper on the ideas', () => {
     expect(dropDayCount('UK stocks edge forward on day seventy-nine of our signal drought, with Communication Services (XLC) leading.\n\nSecond part at 3.2%.')).toBe('UK stocks edge forward, with Communication Services (XLC) leading.\n\nSecond part at 3.2%.')
     expect(dropDayCount('The red market persists, and today marks day 56 of our running signal drought as tech shares digest headlines.')).toBe('The red market persists as tech shares digest headlines.')
     expect(dropDayCount('Confidence grade: C-minus, reflecting a red market and an ongoing signal drought.')).toBe('Confidence grade: C-minus, reflecting a red market.')
+    expect(dropDayCount('Day 12 of our signal drought continues as oil rose 3% to $70.5. Gold fell.')).toBe('Gold fell.')
     expect(dropDayCount('Farmers fear a dry spring. Prices rose 3.2% to $4.10.')).toBe('Farmers fear a dry spring. Prices rose 3.2% to $4.10.')
   })
 })

@@ -54,7 +54,7 @@ function AiReadCard() {
         <>
           <p className="cc-reason">{copy.body}</p>
           {!copy.isRead && <Link className="research-text-link" href={data.empty ? "/" : "/today"}>{data.empty ? 'Open watchlist' : 'Explore today’s research'} →</Link>}
-          {copy.isRead && <p className="cc-reason rs2-fine">{data.date ? `For ${shortDateWithWeekday(data.date)}. ` : ''}{data.provider === 'code' ? 'Written from the app’s own figures, without AI.' : `Written by AI (${data.provider}) and checked against the app’s own figures.`} Not a prediction, not advice.</p>}
+          {copy.isRead && <p className="cc-reason rs2-fine">{data.date ? `For ${shortDateWithWeekday(data.date)}. ` : ''}{data.provider === 'code' ? 'Written from the app’s own figures, without AI.' : `Written by AI (${data.provider})${data.date ? ' and checked against the app’s own figures' : ''}.`} Not a prediction, not advice.</p>}
         </>
       )}
     </section>

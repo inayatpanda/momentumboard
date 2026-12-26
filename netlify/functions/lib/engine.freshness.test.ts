@@ -78,11 +78,11 @@ describe('the board', () => {
     dipNewsCached: async () => null, dipNews: async () => ({ verdict: 'transient', reason: 'x' }), businessHealth: async s => healthyBusiness(s, NOW),
     recentIpos: async () => [], earningsSyms: async () => new Set(), earningsCalendar: async () => [], worldReads: async () => [], holdings: async () => null, ...over,
   })
-  const run = async (over: Partial<EngineDeps>) => {
+  const run = async (over: Partial<EngineDeps>, proven = true) => {
     vi.stubEnv('WILDCARD', 'off')
     const store = memoryStore()
     await store.write('config', { watchlist: [], rules: [], ytChannels: [], levMap: { NVDA: { short2x: 'INV' } } })
-    await store.write('engine-calibration', { buckets: { 'short:amber:55-70': { n: 32, hits: 22 } }, brier: [], defVersion: CALIB_DEF_VERSION, seedGeneration: 5 })
+    if (proven) await store.write('engine-calibration', { buckets: { 'short:amber:55-70': { n: 32, hits: 22 } }, brier: [], defVersion: CALIB_DEF_VERSION, seedGeneration: 5 })
     await store.write('video-extracts', [{ url: 'yt/1', channel: 'Stocks with Josh', at: NOW - 2 * 86_400, tickers: [{ sym: 'NVDA', stance: 'bear', levels: [] }], themes: [] }])
     const { board } = await buildBoard(store, deps(over), NOW)
     vi.unstubAllEnvs()
@@ -104,6 +104,13 @@ describe('the board', () => {
   it('does the same when the last session is missing and cannot be filled in', async () => {
     const { row } = await run({ candles: async s => (s === 'NVDA' ? shorty.slice(0, -5) : ['XLK'].includes(s) ? shorty : ['SPY', 'QQQ', 'XLU'].includes(s) ? flat : null), latestQuote: async () => null })
     expect(row.staleReason).toBe(STALE_NO_PRICE)
+  })
+  it('says nothing about a row that was never going to be offered, and still marks it', async () => {
+    const plain = await run({}, false), late = await run({ latestQuote: async () => ({ price: 90, asOf: NOW }) }, false)
+    expect(plain.row.watchOnly).toBe(true) // no record behind it, so a watch row either way
+    expect(late.row.staleReason).toBeUndefined()
+    expect(late.ledger.map(p => p.sym)).toEqual(plain.ledger.map(p => p.sym))
+    expect(late.ledger.some(p => p.sym === 'NVDA')).toBe(true)
   })
   it('changes nothing for a caller without a price source', async () => {
     const { row } = await run({})
