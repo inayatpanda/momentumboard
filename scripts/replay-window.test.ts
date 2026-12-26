@@ -2011,6 +2011,7 @@ const regretCtx = (over: Partial<RegretContext> = {}): RegretContext => ({
   traces: {
     '2026-07-14': traceOf({
       'AAA:long': { gate: 'dead-zone-core', side: 'long' },
+      'DDD:short': { gate: 'dead-zone-core', side: 'short' },
       BBB: { gate: 'trimmed' },
       'CCC:long': { gate: 'called-half', side: 'long' },
     }),
@@ -2018,8 +2019,8 @@ const regretCtx = (over: Partial<RegretContext> = {}): RegretContext => ({
   sized: { '2026-07-14': new Set(['CCC:long']) },
   ...over,
 })
-/** A clean ledger for `regretCtx()`: the day's two candidates both priced, one of
- * them a cost booked against the gate that refused it. */
+/** A clean ledger for `regretCtx()`: the day's two sided candidates both priced
+ * (BBB has no side, so it is not one), one of them a cost booked against the gate that refused it. */
 const cleanLedger = (): MissLedgerLike =>
   missLedgerOf({
     gates: { 'dead-zone-core': gateStat({ cost: 1, costExcessSum: 8.4, examples: [{ date: '2026-07-14', sym: 'AAA', side: 'long', excessPct: 8.4, gate: 'dead-zone-core' }] }) },
@@ -2208,23 +2209,14 @@ describe('missLedgerViolations — what the ledger may never say', () => {
     l2.gates['dead-zone-core']!.examples = [{ date: '2026-07-14', sym: 'BBB', side: 'long', excessPct: 9, gate: 'dead-zone-core' }]
     expect(missLedgerViolations(l2, regretCtx()).join('\n')).toMatch(/BBB/)
   })
-  it('accepts a BARE row charged both ways — one cost and one mirror save, same gate', () => {
-    const l = missLedgerOf({
-      gates: {
-        trimmed: gateStat({
-          cost: 1,
-          costExcessSum: 7,
-          saved: 1,
-          savedExcessSum: -7,
-          examples: [
-            { date: '2026-07-14', sym: 'BBB', side: 'long', excessPct: 7, gate: 'trimmed', bare: true },
-            { date: '2026-07-14', sym: 'BBB', side: 'short', excessPct: -7, gate: 'trimmed', bare: true },
-          ],
-        }),
-      },
-      days: { '2026-07-14': { checked: 2, unchecked: 0, misses: 1 } },
-    })
-    expect(missLedgerViolations(l, regretCtx())).toEqual([])
+  it('CATCHES A ROW WITH NO SIDE — the engine never leaned either way, so nothing was missed', () => {
+    const charged = (bare: boolean) => {
+      const l = cleanLedger()
+      l.gates.trimmed = gateStat({ saved: 1, savedExcessSum: -7, examples: [{ date: '2026-07-14', sym: 'BBB', side: 'short', excessPct: -7, gate: 'trimmed', ...(bare ? { bare: true } : {}) }] })
+      return missLedgerViolations(l, regretCtx()).join('\n')
+    }
+    expect(charged(true)).toMatch(/BBB:short: charged although the engine never gave it a side/)
+    expect(charged(false)).toMatch(/BBB:short: charged although the engine never gave it a side/)
   })
   it('catches a charge inside the ±5pp bar — the miss bar is not the hit bar', () => {
     const l = cleanLedger()

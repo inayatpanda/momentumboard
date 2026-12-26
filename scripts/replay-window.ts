@@ -1700,10 +1700,11 @@ export function regretContextOf(days: { date: string; board: Row[]; ledger: Row[
 /** The rows in a day's trace a miss may be charged for — every row whose gate is
  * not on the skip list. `checked + unchecked` for that day must equal it exactly:
  * a truncation nobody can see is the silence Stage 3 exists to end. */
-/** …and it mirrors BOTH of `missCandidates`' skips, not just the gate one.
+/** …and it mirrors ALL THREE of the ledger's skips, not just the gate one.
  *
- * The ledger drops a refusal two ways (missLedger.ts): its GATE is a skip gate,
- * or its NAME is a crypto pair — "both layers, because the cost of a miss here
+ * A row with no side (its key is the bare name) is on neither ledger: the engine
+ * never leaned either way, so nothing was missed. The other two skips are the
+ * row's GATE being a skip gate, and its NAME being a crypto pair — "both layers, because the cost of a miss here
  * is a stopless SPY excess charged to an equity gate". Mirroring only the first
  * was invisible while every crypto trace row carried `crypto-contained` (itself
  * a skip gate), and became a false accounting violation the moment the crypto
@@ -1712,7 +1713,7 @@ export function regretContextOf(days: { date: string; board: Row[]; ledger: Row[
  * is DESIGNED never to see. A mirror that does not mirror is worse than no
  * mirror — it fails on the feature rather than on the bug. */
 export const missCandidateCount = (t?: DayTrace): number =>
-  Object.entries(t?.rows ?? {}).filter(([key, r]) => !MISS_SKIP_GATE_MIRROR.has(r.gate) && !isCryptoSymbol(key.split(':')[0])).length
+  Object.entries(t?.rows ?? {}).filter(([key, r]) => key.includes(':') && !MISS_SKIP_GATE_MIRROR.has(r.gate) && !isCryptoSymbol(key.split(':')[0])).length
 
 /** THE MISS LEDGER'S INVARIANTS, over the whole window. Returns every violation
  * so a failure names the row rather than just failing.
@@ -1774,7 +1775,7 @@ export function missLedgerViolations(ledger: MissLedgerLike | null | undefined, 
       v.push(`miss-ledger day ${d} carries a nonsense count: ${JSON.stringify(entry)}`)
     if (entry.checked + entry.unchecked !== want)
       v.push(`miss-ledger day ${d}: checked ${entry.checked} + unchecked ${entry.unchecked} is not the ${want} refusals the trace recorded — a population went missing`)
-    if (entry.misses > entry.checked * 2) v.push(`miss-ledger day ${d}: ${entry.misses} misses out of ${entry.checked} priced rows — a row can cost at most one side`)
+    if (entry.misses > entry.checked) v.push(`miss-ledger day ${d}: ${entry.misses} misses out of ${entry.checked} priced rows — a row can cost at most one side`)
   }
   if (days.length < 60 && walked.length === days.length) {
     const dayUnchecked = days.reduce((s, d) => s + (ledger.days[d].unchecked ?? 0), 0)
@@ -1797,10 +1798,9 @@ export function missLedgerViolations(ledger: MissLedgerLike | null | undefined, 
       if (Math.abs(ex.excessPct) < MISS_EXCESS_MIN_MIRROR) v.push(`${key}: charged at ${ex.excessPct}pp, inside the ±${MISS_EXCESS_MIN_MIRROR}pp bar — the miss bar is not the hit bar`)
       if (ctx.sized[ex.date]?.has(`${ex.sym.toUpperCase()}:${ex.side}`)) v.push(`${key}: charged as a miss although the reader was given a size on it that morning`)
       const rows = ctx.traces[ex.date]?.rows ?? {}
-      // a bare row keys on the name alone and is scored BOTH ways, so its example
-      // carries a side the trace row deliberately does not
-      const traced = ex.bare ? rows[ex.sym.toUpperCase()] : rows[`${ex.sym.toUpperCase()}:${ex.side}`]
-      if (!traced) v.push(`${key}: the funnel never recorded such a refusal that morning`)
+      const traced = rows[`${ex.sym.toUpperCase()}:${ex.side}`]
+      if (ex.bare || (!traced && rows[ex.sym.toUpperCase()])) v.push(`${key}: charged although the engine never gave it a side`)
+      else if (!traced) v.push(`${key}: the funnel never recorded such a refusal that morning`)
       else if (traced.gate !== ex.gate) v.push(`${key}: charged to '${ex.gate}' but the funnel says '${traced.gate}' ended its run`)
     }
   }

@@ -48,7 +48,7 @@ describe('Paper2', () => {
     const iframe = await screen.findByTitle(/today.?s paper/i)
     expect(iframe.getAttribute('srcdoc')).toContain('The Edition')
     expect(iframe.getAttribute('sandbox')).toBe('')
-    expect(screen.getByText('2026-08-13')).toBeInTheDocument()
+    expect(screen.getByText('Thu, 13 Aug')).toBeInTheDocument()
   })
 
   it('tapping an archive date swaps the iframe to that edition', async () => {
