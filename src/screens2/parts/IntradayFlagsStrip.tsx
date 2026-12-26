@@ -38,11 +38,11 @@ export function IntradayFlagsStrip({ blob }: { blob: IntradayFlagsBlob | null })
   const flags = flattenIntradayFlags(blob)
   const lastAt = blob.scans[0]?.at
   if (flags.length === 0) {
-    return <p className="cc-reason if-strip-empty">Scanned {lastAt ? flagTime(lastAt) : ''} — no clean intraday entries.</p>
+    return <p className="cc-reason if-strip-empty">Checked at {lastAt ? flagTime(lastAt) : ''} and found none of this morning’s ideas at its planned price.</p>
   }
   return (
     <section className="if-strip" aria-label="Intraday flags">
-      <p className="sec-label">Intraday flags — the morning setup at today's prices</p>
+      <p className="sec-label">This morning’s ideas at today’s prices</p>
       {flags.map(f => (
         <div className="card if-row" key={`${f.sym}-${f.kind}`}>
           <div className="if-row-top">
@@ -62,7 +62,7 @@ export function IntradayFlagsStrip({ blob }: { blob: IntradayFlagsBlob | null })
         </div>
       ))}
       <p className="cc-reason">
-        Not new calls — the same setups the board carries, flagged when price reaches the level intraday. No new sizing, no new levels.
+        These are the same ideas as this morning, not new ones. They show here when the price reaches the planned level.
       </p>
     </section>
   )

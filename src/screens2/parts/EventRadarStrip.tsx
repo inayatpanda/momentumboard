@@ -23,6 +23,7 @@ import { shortDateWithWeekday } from '../../lib/format'
 import { daysBetweenIso, londonToday } from '../../lib/londonDay'
 
 const RADAR_CAP = 6
+const STAGE: Record<string, string> = { basing: 'price flat', advancing: 'price rising', topping: 'price levelling off', declining: 'price falling' }
 
 /** Whole days from the reader's today to the print, on the LONDON calendar the
  * engine dates everything by. Falls back to the blob's own number only when
@@ -35,10 +36,10 @@ export function radarDays(entry: Pick<EventRadarEntry, 'date' | 'daysToPrint'>, 
  * whose READ has not landed yet — the engine grades it in a later pass — and
  * saying "reports today" about it is simply false. */
 export function whenWord(days: number): string {
-  if (days < 0) return "reported — awaiting the print's read"
+  if (days < 0) return 'has reported; not read yet'
   if (days === 0) return 'reports today'
   if (days === 1) return 'reports tomorrow'
-  return `reports in ${days}d`
+  return `reports in ${days} days`
 }
 
 export function EventRadarStrip({ radar, now }: { radar: { entries: EventRadarEntry[] } | null | undefined; now?: number }) {
@@ -58,7 +59,7 @@ export function EventRadarStrip({ radar, now }: { radar: { entries: EventRadarEn
     .slice(0, RADAR_CAP)
   return (
     <section className="er-strip" aria-label="Event radar">
-      <p className="sec-label">The event radar — dated prints, never calls</p>
+      <p className="sec-label">Company results coming up</p>
       <div className="card er-list">
         {nearest.map(({ e, days }) => (
           <div className="er-row" key={`${e.sym}-${e.date}`}>
@@ -67,7 +68,7 @@ export function EventRadarStrip({ radar, now }: { radar: { entries: EventRadarEn
             </Link>
             <span className="er-when">{whenWord(days)}</span>
             <span className="num er-date">{shortDateWithWeekday(e.date)}</span>
-            {e.stage && <span className="pill er-stage">{e.stage}</span>}
+            {e.stage && <span className="pill er-stage">{STAGE[e.stage] ?? e.stage}</span>}
           </div>
         ))}
       </div>

@@ -11,6 +11,9 @@ import { StockIdentity } from '../../components/StockIdentity'
 
 import { Link } from 'wouter'
 import type { EnginePrediction } from '../../lib/api'
+import type { TrialRecord } from '../../lib/apiViews'
+import { realOdds, spentReason } from '../../lib/trial'
+import '../../styles/trial.css'
 import { rowKind, unsizedReason } from '../../lib/boardTaxonomy'
 import { fmtPrice, fmtRiskPct, sizeLabel } from '../../lib/format'
 import { Sparkline } from '../../components/Sparkline'
@@ -85,6 +88,13 @@ function LiveLine({ row, quote, now }: { row: EnginePrediction; quote: Quote; no
 // grade) lives in src/lib/boardTaxonomy.ts — ONE copy, shared with VerdictHero.
 // It used to be duplicated here, and the duplicate had drifted (Task 17 review).
 
+/** What the app said, beside what the same odds have really been worth. An idea
+ * is never shown with its stated odds alone. */
+function OddsLine({ row, trial }: { row: EnginePrediction; trial?: TrialRecord | null }) {
+  const real = realOdds(trial, row.probability)
+  return <p className="cc-odds">The app puts it at <b className="num">{Math.round(row.probability * 100)} in 100</b>. {real ? <>Ideas like this came good <b className="num">{real.inHundred} times in 100</b>.</> : 'Too few like it have been marked to check that.'}</p>
+}
+
 // `spark` is an OPTIONAL second prop, not part of the row: the board slice
 // (Task 13's only sanctioned data source — the amendment killed the extra
 // ledger/funnel fetches) carries no price history, so Today never passes one
@@ -96,6 +106,7 @@ export function CallCard({
   quote,
   now,
   compact = false,
+  trial,
 }: {
   row: EnginePrediction
   spark?: number[]
@@ -106,9 +117,12 @@ export function CallCard({
   now?: number
   /** Phone home: a scannable summary leading to the full stock analysis. */
   compact?: boolean
+  /** The trial record, for what odds like these have really been worth. */
+  trial?: TrialRecord | null
 }) {
   const kind = rowKind(row)
   const sized = kind === 'sized-live'
+  const spent = row.staleReason ?? spentReason(row, quote && !quote.stale ? quote.price : null)
   const pct = Math.round(row.probability * 100)
   // composite is signed and effectively unbounded past the grade bar; the bar
   // is decoration, not a measurement, so it clamps rather than overflows.
@@ -129,6 +143,8 @@ export function CallCard({
       <span className="brief-call-price"><small>{usableQuote ? usableQuote.stale ? 'Last known price' : priceLabel(usableQuote, row.sym, now ?? Date.now()) : 'Planned entry'}</small><strong className="num">{usableQuote ? fmtPrice(usableQuote.price, usableQuote.currency) : row.entry}</strong></span>
       <span className="brief-call-context"><span className={`brief-direction ${row.side}`}>{row.side === 'long' ? 'Expecting a rise' : 'Expecting a fall'}</span>{sized && <span aria-label={`Grade ${row.grade}`}>Grade {row.grade}</span>}{row.provisional && <span>Early estimate</span>}{row.paperOnly && <span>Practice only</span>}{row.instrument && <span>{row.instrument.ticker} · {row.instrument.leverage}×</span>}{row.wildcard && <span>{WILDCARD_LABEL}</span>}</span>
       {row.wildcard && <span className="brief-call-warning">{WILDCARD_WARNING}</span>}
+      {spent && <span className="cc-spent">{spent}</span>}
+      {sized && <OddsLine row={row} trial={trial} />}
       <span className="brief-call-open">View idea <span aria-hidden="true">↗</span></span>
     </Link>
   }
@@ -150,7 +166,9 @@ export function CallCard({
       </div>
       </Link>
       {row.thesis && <p className="cc-reason">{row.thesis}</p>}
-      {!sized && <p className="cc-reason">{unsizedReason(kind, row.belowBase)}</p>}
+      {!sized && !row.staleReason && <p className="cc-reason">{unsizedReason(kind, row.belowBase)}</p>}
+      {spent && <p className="cc-spent">{spent}</p>}
+      {sized && <OddsLine row={row} trial={trial} />}
       {row.wildcard && <p className="cc-wildcard">{WILDCARD_WARNING}</p>}
       <details className="company-detail"><summary>See the evidence</summary>
       <div className="convbar">

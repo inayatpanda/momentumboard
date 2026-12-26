@@ -32,11 +32,13 @@ export async function syncFromServer(): Promise<boolean> {
     if (cfg) {
       if (cfg.watchlist?.length) {
         const existing = new Set((await db.watchlist.toArray()).map(w => w.symbol))
-        for (const w of cfg.watchlist) {
-          if (!existing.has(w.symbol)) {
-            await db.watchlist.put({ symbol: w.symbol, riskClass: w.riskClass, category: w.category, addedAt: Date.now() })
-            changed = true
-          }
+        const missing = cfg.watchlist.filter(w => !existing.has(w.symbol))
+        if (missing.length) {
+          // One write, then say so. Row by row and in silence, a screen already
+          // open read the list half copied and kept showing it until a reload.
+          await db.watchlist.bulkPut(missing.map(w => ({ symbol: w.symbol, riskClass: w.riskClass, category: w.category, addedAt: Date.now() })))
+          changed = true
+          if (typeof window !== 'undefined') window.dispatchEvent(new Event('mb-watchlist-changed'))
         }
       }
       if (cfg.rules?.length) {

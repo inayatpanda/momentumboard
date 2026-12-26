@@ -274,3 +274,21 @@ export interface StrategyChoicesSlice {
   historicalStudy: HistoricalStudy | null
 }
 export const getStrategyChoices = () => apiGet<StrategyChoicesSlice>('/api/engine?view=strategies')
+
+// --- the honest record ------------------------------------------------------
+export interface TrialMonth { month: string; startGBP: number; endGBP: number; returnPct: number; trades: number; wins: number }
+/** How the ideas have really done, counted by the server from graded calls only
+ * (never test ideas, never crypto). `bands` groups them by the odds the engine
+ * STATED, so a screen can print what those odds were worth. */
+export interface TrialRecord {
+  asOf: string | null
+  live: { graded: number; beat: number; avgExcessPct: number | null }
+  bands: { lo: number; hi: number; n: number; beat: number }[]
+  book: { startGBP: number; months: TrialMonth[]; current?: TrialMonth | null; trades: number; wins: number; finishedMonths: number; losingMonths: number }
+  spyMonths: { month: string; returnPct: number }[]
+  /** what `beat` means, in the reader's words */
+  beatMeans?: string
+  /** the first day counted in `bands`: when the present version of the engine began */
+  bandsSince?: string | null
+}
+export const getTrial = () => apiGet<TrialRecord>('/api/engine?view=trial')

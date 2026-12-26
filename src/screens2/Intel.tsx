@@ -129,7 +129,7 @@ function NewsSection() {
       ) : (
         <>
           {/* the pills had no key anywhere on the page (visibility wave) */}
-          <p className="cc-reason itl-feed-intro">Every headline the desk triaged, newest first. The pill is its importance score, 0–100.</p>
+          <p className="cc-reason itl-feed-intro">Newest first. The number is how much the headline matters, from 0 to 100.</p>
           <div className="itl-news-list">
             {rows.slice(0, visible).map((item, i) => (
               // url+index: the desk's stored array has no URL-level dedup, so a
@@ -151,7 +151,7 @@ function NewsSection() {
                       {s}
                     </Link>
                   ))}
-                  <span className="pill accent num" title={SCORE_HINT}>
+                  <span className={`pill accent num${item.score >= 70 ? ' big' : ''}`} title={SCORE_HINT}>
                     {item.score}
                   </span>
                 </div>

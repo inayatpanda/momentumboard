@@ -34,9 +34,15 @@ import { compactUsd, longDate } from '../lib/format'
  * engine's source can act on. The engine's own labels ("dead zone", "context
  * cap") are names, not explanations. */
 const GATE_WHAT: Record<TunableGate, string> = {
-  deadZone: 'The conviction bar — below this composite score, no call.',
-  minExpectedMovePct: 'The payoff floor — a setup must promise at least this much move to be worth a slot.',
-  contextCap: 'How much soft evidence (news, social) can add on top of the chart.',
+  deadZone: 'A stock must score at least this much before it can become an idea.',
+  minExpectedMovePct: 'The price must be expected to move by at least this many percent.',
+  contextCap: 'The most that news and social posts can add to the score.',
+}
+
+const GATE_NAME: Record<TunableGate, string> = {
+  deadZone: 'Lowest score allowed',
+  minExpectedMovePct: 'Smallest move worth taking',
+  contextCap: 'How much news can count',
 }
 
 /** WHICH END OF THE BAR IS LOOSE, read off the engine's own rule rather than
@@ -45,7 +51,7 @@ const GATE_WHAT: Record<TunableGate, string> = {
  * the maximum end the strict one. All three gates are −1 today; a future gate
  * that loosens upward relabels itself here with no edit. */
 function endLabels(gate: TunableGate): { min: string; max: string } {
-  return GATE_BOUNDS[gate].loosen === -1 ? { min: 'looser', max: 'tighter' } : { min: 'tighter', max: 'looser' }
+  return GATE_BOUNDS[gate].loosen === -1 ? { min: 'easier', max: 'stricter' } : { min: 'stricter', max: 'easier' }
 }
 
 /** Did this move loosen the funnel or tighten it? Same rule, applied to the
@@ -84,7 +90,7 @@ function GateCard({ gate }: { gate: GateStructuredEntry }) {
   return (
     <div className="card gl-gate">
       <div className="gl-gate-head">
-        <span className="gl-gate-label">{gate.label}</span>
+        <span className="gl-gate-label">{GATE_NAME[gate.gate] ?? gate.label}</span>
         <span className="num gl-gate-current">{gate.current}</span>
       </div>
       <p className="cc-reason gl-gate-what">{GATE_WHAT[gate.gate]}</p>
@@ -96,7 +102,7 @@ function GateCard({ gate }: { gate: GateStructuredEntry }) {
         <span
           className="gl-gate-track"
           role="img"
-          aria-label={`${gate.label} sits at ${gate.current} on a scale from ${min} to ${max}`}
+          aria-label={`${GATE_NAME[gate.gate] ?? gate.label} sits at ${gate.current} on a scale from ${min} to ${max}`}
           data-position={Math.round(pos)}
         >
           <i className="gl-gate-marker" style={{ left: `${pos}%` }} />
@@ -184,10 +190,10 @@ function GateLinesSection({ lines }: { lines: LearningSlice['gateLines'] }) {
  * compared with the day it launched — so say that, per factor, in a percentage
  * a reader can hold. (Owner iteration 2.) */
 function trustPhrase(base: number, current: number): string {
-  if (!Number.isFinite(base) || base === 0) return current === base ? 'unchanged since launch' : 'no launch weight to compare against'
+  if (!Number.isFinite(base) || base === 0) return current === base ? 'unchanged since the start' : 'no launch weight to compare against'
   const delta = ((current - base) / base) * 100
-  if (Math.abs(delta) < 0.05) return 'unchanged since launch'
-  return `trusts it ${Math.abs(delta).toFixed(1)}% ${delta > 0 ? 'more' : 'less'} than launch`
+  if (Math.abs(delta) < 0.05) return 'unchanged since the start'
+  return `counts ${Math.abs(delta).toFixed(0)}% ${delta > 0 ? 'more' : 'less'} than at the start`
 }
 
 function WeightsSection({ weights }: { weights: LearningSlice['weights'] }) {
@@ -199,8 +205,7 @@ function WeightsSection({ weights }: { weights: LearningSlice['weights'] }) {
     <section aria-label="Factor trust">
       <p className="sec-label">How much each signal counts</p>
       <p className="cc-reason gl-intro">
-        Each factor started at a weight the engine was launched with; the learning loop nudges that weight as priced outcomes arrive. The bars are launch
-        (upper) against today (lower).
+        Each signal started with a set weight, which moves as results come in. The upper bar is the start and the lower bar is today.
       </p>
       <div className="card gl-weights">
         {keys.map(k => {
@@ -269,9 +274,9 @@ function RosterSection({ roster }: { roster: LearningSlice['roster'] }) {
   return (
     <section aria-label="Roster">
       <p className="sec-label">
-        Roster — <span className="num">{entries.length}</span> names
+        Stocks always checked · <span className="num">{entries.length}</span>
       </p>
-      <p className="cc-reason gl-intro">The names the engine actively hunts on (beyond the day's movers).</p>
+      <p className="cc-reason gl-intro">The app looks at these every day, as well as the day’s biggest movers.</p>
       <div className="card gl-roster">
         {entries.slice(0, visible).map(e => (
           <Link href={`/stock/${e.sym}`} key={e.sym} className="gl-roster-row">
@@ -310,16 +315,16 @@ function ChannelCredSection({ channelCred }: { channelCred: LearningSlice['chann
   if (rows.length === 0) return null
   return (
     <section aria-label="Channel credibility">
-      <p className="sec-label">Channel credibility</p>
-      <p className="cc-reason gl-intro">Which YouTube/Reddit callers have earned trust — graded calls vs hits.</p>
+      <p className="sec-label">How reliable each channel has been</p>
+      <p className="cc-reason gl-intro">Stock calls from YouTube and Reddit, marked against the market.</p>
       <div className="gl-cred-wrap">
         <table className="gl-cred-table">
           <thead>
             <tr>
               <th>Channel</th>
-              <th>Graded</th>
-              <th>Hits</th>
-              <th>Avg excess</th>
+              <th>Marked</th>
+              <th>Came good</th>
+              <th>Against the market</th>
             </tr>
           </thead>
           <tbody>
@@ -328,7 +333,7 @@ function ChannelCredSection({ channelCred }: { channelCred: LearningSlice['chann
                 <td>{channel}</td>
                 <td className="num">{s.graded}</td>
                 <td className="num">{s.hits}</td>
-                <td className="num">{s.avgExcess != null ? `${s.avgExcess >= 0 ? '+' : ''}${s.avgExcess.toFixed(1)}pp` : '—'}</td>
+                <td className="num">{s.avgExcess != null ? `${s.avgExcess >= 0 ? '+' : ''}${s.avgExcess.toFixed(1)} points` : '—'}</td>
               </tr>
             ))}
           </tbody>

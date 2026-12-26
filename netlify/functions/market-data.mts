@@ -701,7 +701,8 @@ export async function routeRequest(
       if (!llmEnv) return json(200, { ok: true, data: { answer: 'Add your own AI key in Settings to ask the desk questions.', at: 0 } })
       const { cachedQuote, cachedCandles } = await import('./lib/marketCache')
       const { technicalStage } = await import('../../shared/technicals')
-      const { detectSetups, regimeFromCandles } = await import('../../shared/setups')
+      const { detectSetups } = await import('../../shared/setups')
+      const { currentLight } = await import('./lib/marketLight')
       const { swingCapacity } = await import('../../shared/indicators')
       const nowSec = Math.floor(Date.now() / 1000)
       const [quote, candles, spy, qqq, news] = await Promise.all([
@@ -720,7 +721,7 @@ export async function routeRequest(
       const read = technicalStage(symbol, candles)
       const setups = detectSetups(candles, read?.rvol ?? null)
       const capacity = swingCapacity(closes)
-      const regime = spy && qqq ? regimeFromCandles(spy, qqq) : 'unknown'
+      const regime = await currentLight(blobAppStore, spy, qqq, nowSec)
       const boardBlob = await blobAppStore
         .read<{ date: string; board: { sym: string; side: string; grade: string; probability: number; entry: number; stop: number; target: number; note: string; watchOnly?: boolean; nearMiss?: boolean }[] }>('engine-board')
         .catch(() => null)
@@ -1100,6 +1101,11 @@ As a seasoned, friendly-but-honest analyst, respond in 2-3 sentences: is this co
   }
 
   if (type === 'smart-money') {
+    // the morning run's full list first (FUND_MOVES_KEY); one request cannot download it all
+    const kept = await blobAppStore.read<{ at: number; funds: unknown[] }>('fund-moves').catch(() => null)
+    if (kept?.funds?.length && Date.now() / 1000 - kept.at < 14 * 86_400) {
+      return json(200, { ok: true, data: { funds: kept.funds, lagNote: '13F holdings are filed up to 45 days after quarter end — context, not timing.' } })
+    }
     const hit = await getCached<unknown>('smart-money:v3') // v3: roster grew to 10 funds (v2 = entity-decoded issuer names)
     if (hit) return json(200, { ok: true, data: hit })
     try {

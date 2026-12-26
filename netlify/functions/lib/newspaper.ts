@@ -2,6 +2,8 @@ import { reportStockLabel, reportStockName } from './reportStockNames'
 import type { GateCode, Prediction } from '../../../shared/engine/types'
 import { WILDCARD_MARK } from '../../../shared/engine/voice'
 import { CANONICAL_SITE } from './site'
+import { plainDeep, plainText } from './plainText'
+import { PAPER_EXTRAS, paperCss } from './paperStyle'
 import { plausibleCapUsdM } from './social'
 import { earningsTimeWords, type WeekAheadDay } from './weekAhead'
 
@@ -184,6 +186,8 @@ export interface ComposedReport {
     action: string
   } | null
   signalWhy?: string
+  /** the desk's own line on the ideas and their record (trialRecord.ideasLine), never the model's */
+  trialNote?: string
   weekAhead?: string // Sunday only: THE WEEK AHEAD preview (lib/weekAhead.ts)
   honestClose: string
   regime: 'green' | 'amber' | 'red'
@@ -255,6 +259,7 @@ export interface BoardRow {
   watchOnly?: boolean // unsized: C on thin evidence, below-base, or an unpicked overflow row — printed as an observation
   nearMiss?: boolean // cleared NO gate; named only so a side with nothing on it is not blank — never an idea
   observation?: boolean // cleared EVERY gate and an ISA cannot route it: fully graded, never placeable
+  staleReason?: string // the price had already gone when the list was made (shared/engine/freshness.ts) — never offered
   /** THE EXPERIMENT (Stage 3d) — the gate it is testing, and nothing else.
    *
    * The third row kind whose numbers mean something different from an ordinary
@@ -314,6 +319,7 @@ export function boardExportRows(board: readonly BoardExportSource[]): BoardRow[]
     watchOnly: b.watchOnly,
     nearMiss: b.nearMiss, // the row kinds the renderers key their honesty off
     observation: b.observation,
+    staleReason: b.staleReason,
     wildcard: b.wildcard, // …the third of them: quarter size, on a row the gates refused
     earningsRisk: b.earningsRisk,
     instrument: b.instrument,
@@ -670,7 +676,9 @@ export function extractJson<T>(raw: string): T | null {
 export function sanitizeComposed(r: ComposedReport): ComposedReport | null {
   if (!r.headline || !r.standfirst || !Array.isArray(r.ideas)) return null
   if (!['green', 'amber', 'red'].includes(r.regime)) r.regime = 'amber'
-  // models sneak markdown emphasis into prose; the paper sets its own type
+  // models sneak HTML tags and markdown emphasis into prose; the paper sets its
+  // own type. Every field, nested ones included: the ideas and the Signal too.
+  r = plainDeep(r)
   const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/(^|\s)[_*]+|[_*]+(?=\s|$)/g, '$1').replace(/(\d+\.\d)\d{2,}/g, '$1').trim() : s)
   for (const k of Object.keys(r) as (keyof ComposedReport)[]) (r as unknown as Record<string, unknown>)[k] = clean(r[k])
   r.ideas = r.ideas.map(i => ({ ...i, caseText: clean(i.caseText) as string }))
@@ -696,7 +704,7 @@ export const SECTIONS: SectionSpec[] = [
   {
     key: 'lead',
     fields: ['headline', 'standfirst', 'lead', 'regime', 'fedStance', 'macroNotes'],
-    brief: 'The front page: a punchy newspaper headline for the day\'s most important thing, a 1-2 sentence italic standfirst, and a lead of 2-3 TIGHT paragraphs telling today\'s story — the story, not a survey; if it fits in two paragraphs, write two. Also your regime/fedStance verdicts and 1-3 macroNotes.',
+    brief: 'The front page: a punchy newspaper headline for the day\'s most important thing, a 1-2 sentence standfirst (plain text: the page sets the italics itself, so never write HTML tags or markdown), and a lead of 2-3 TIGHT paragraphs telling today\'s story — the story, not a survey; if it fits in two paragraphs, write two. Also regime (copy the `regime` value in the data exactly; it is the same market light the app shows), your fedStance verdict and 1-3 macroNotes.',
     shape: '{"headline":"...","standfirst":"...","lead":"<2-3 tight paragraphs \\n\\n separated>","regime":"green|amber|red","fedStance":"hawkish|neutral|dovish","macroNotes":["..."]}',
   },
   {
@@ -767,7 +775,7 @@ IF engineBoard IS ABSENT (engine offline): fall back to candidateReads — an id
     key: 'signal',
     fields: ['signal', 'signalWhy'],
     brief: `THE SIGNAL — the single suggestion that matters most today, chosen ONLY when the full stack aligns AND the chart is at a GOOD ENTRY (entryQuality early strongly preferred; NEVER an extended/exhausted chase — the reader is reversal-first): (1) data: typical10dMovePct >= 8% AND a favourable stage (early-reversal/pullback/basing turning up), volume-confirmed, (2) news: a concrete headline or catalyst, (3) channels: what the YouTube channels say (by name; or honestly silent), (4) social: mention/surge numbers, (5) company: one plain line on what the business is and why it is positioned. Give thesis (2-3 sentences), expectedMove (<=1.3x its capacity), conviction, and action (exact entry plan + invalidation). HARD GATE: a signal requires the data pillar PLUS at least TWO other pillars with CONCRETE POSITIVE evidence (a real headline, a named channel take, actual mention numbers, insider buys). "Silent on the channels" and "no direct catalyst" are NOT evidence — if three pillars read empty, set signal to null and explain in signalWhy. An honest no-signal day beats a forced one, and conviction A is reserved for four or five live pillars.
-NO-SIGNAL DAYS: the reader values a real explanation — signalWhy is 3-5 tight sentences, not a shrug and not an essay. Write it FRESH each day: lead with what CHANGED since the previous edition (a pillar that filled in or fell away, a new near-miss), name today's nearest miss and the one thing that would flip it to a call. If this is day N of no signal running (see previousEditions), say so plainly. Never restate the standing criteria — the reader knows the bar; allude in half a sentence at most, in plain English.`,
+NO-SIGNAL DAYS: the reader values a real explanation — signalWhy is 3-5 tight sentences, not a shrug and not an essay. Write it FRESH each day: lead with what CHANGED since the previous edition (a pillar that filled in or fell away, a new near-miss), name today's nearest miss and the one thing that would flip it to a call. The desk prints a line before yours that already says how many ideas are on trial today, that none is strong enough to lead, and how the ideas have done so far: do not repeat it and do not contradict it. NEVER write "drought", never count the days since a signal, and never say there are no ideas when the board has some. Never restate the standing criteria — the reader knows the bar; allude in half a sentence at most, in plain English.`,
     shape: '{"signal":{"ticker":"XYZ","company":"Full Name","thesis":"...","evidence":{"data":"...","news":"...","channels":"...","social":"...","company":"..."},"expectedMove":"+X-Y% in N weeks","conviction":"A|B|C","action":"..."} OR {"signal":null,"signalWhy":"..."}}',
   },
   {
@@ -823,7 +831,7 @@ export function planSections(opts: { shortsLive: boolean; weekAhead?: boolean })
   }
 }
 
-const PERSONA = (dateLabel: string) => `You are a careful research editor writing THE STREET SIGNAL for ${dateLabel}, for UK readers who want to understand their stocks. Use everyday language and short paragraphs. Lead with what changed, what it could mean, and what to check next. Separate observations from possible explanations. A screening match is a research candidate, not a recommendation or a proven market-beating strategy. Explain uncertainty plainly. Do not describe repeated coverage as independent confirmation, a forecast as a fact, or short-selling as a reason to sell an existing holding. Avoid unexplained jargon such as tape, regime, conviction, pillars and risk-on/off; say shares, market conditions, evidence and rising/falling markets instead.
+const PERSONA = (dateLabel: string) => `You are a careful research editor writing THE STREET SIGNAL for ${dateLabel}, for UK readers who want to understand their stocks. Use everyday language and short paragraphs. Lead with what changed, what it could mean, and what to check next. Separate observations from possible explanations. A screening match is a research candidate, not a recommendation or a proven market-beating strategy. Explain uncertainty plainly. Do not describe repeated coverage as independent confirmation, a forecast as a fact, or short-selling as a reason to sell an existing holding. The engine's calls are "ideas on trial": tested in the open, not proven. Never write "drought" and never count days without a signal. Avoid unexplained jargon such as tape, regime, conviction, pillars and risk-on/off; say shares, market conditions, evidence and rising/falling markets instead.
 NUMERIC DISCIPLINE: use ONLY numbers present in the data; never invent a price, level or statistic; no price for a ticker → qualitative levels only. Round every percentage to ONE decimal place in prose — never print long raw decimals.
 CONTINUITY: previousEditions in the data show what the reader was already told. Never re-introduce a covered theme as new — reference and build ("the healthcare rotation we flagged is still present in the latest observations" / "yesterday's call is fading — one-day event"). Repeated picks: say it is a repeat and what changed. If the macro story is unchanged from the previous edition's headline, today's headline must ADVANCE it (what is new, how many days running) — never re-announce it as breaking. Never reuse a previous edition's sentences or stock phrases; vary the wording.
 CRISP: this is a broadsheet, not a research note. Short declarative sentences; no throat-clearing ("it's worth noting", "investors should be aware"); never restate what a table in the same paper already shows. Every sentence earns its place with a fact, a level, or a decision — cut the rest.
@@ -934,10 +942,10 @@ const asText = (s: unknown): string =>
         : String(s)
 
 const esc = (s: unknown) =>
-  asText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  plainText(asText(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 const paras = (s: unknown) =>
-  asText(s)
+  plainText(asText(s))
     .split(/\n\n+/)
     .filter(Boolean)
     .map(p => `<p>${esc(p.trim())}</p>`)
@@ -953,7 +961,6 @@ export function stripLeadingNumber(reason: string): string {
   return typeof reason === 'string' ? reason.replace(/^\s*\(?\d{1,2}\s*[.):\]]\s+/, '').trimStart() : reason
 }
 
-const REGIME_COLOR: Record<string, string> = { green: '#0c7a55', amber: '#8a6510', red: '#b03040' }
 const PLAYBOOK_LABEL: Record<string, string> = { R: 'Reversal', B: 'Breakout', A: 'Accumulate', S: 'Short' }
 const num = (v: number | null | undefined, dp = 1) => (v == null ? '·' : v.toFixed(dp))
 
@@ -1190,7 +1197,7 @@ ${t.rows
   // the opening, and when there is no such sentence the block does not print at
   // all: the standfirst is not a fallback either, because it is already set in
   // full under the headline.
-  const editorialSentences = asText(r.editorial).split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean)
+  const editorialSentences = plainText(asText(r.editorial)).split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean)
   const pull = editorialSentences.slice(1).find(s => s.length > 45 && s.length < 220) ?? ''
 
   return `<!doctype html>
@@ -1204,66 +1211,8 @@ ${t.rows
 <meta property="og:image" content="${CANONICAL_SITE}/icon-512.png"/>
 <meta name="twitter:card" content="summary"/>
 <style>
-:root{color-scheme:light}
-body{margin:0;background:#f7f4ec;color:#191713;font:16px/1.65 Georgia,'Times New Roman',serif}
-.sheet{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
-.rule{border-top:1px solid #191713}.rule.thin{border-color:#d8d2c4}
-.masthead{text-align:center;padding:10px 0 6px}
-.masthead h1{margin:6px 0 4px;font-size:clamp(26px,5vw,36px);letter-spacing:.22em;font-weight:700}
-.edition{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#6b6257}
-.edition b{color:${REGIME_COLOR[r.regime]};letter-spacing:.12em}
-.wisdom{text-align:center;font-style:italic;font-size:14px;color:#3d382f;margin:8px auto 0;max-width:620px}
-.wisdom span{font-style:normal;font-size:12px;letter-spacing:.08em;color:#6b6257}
-.lead{padding:26px 0 8px}
-.lead h2{font-size:clamp(24px,4.4vw,31px);line-height:1.2;margin:0 0 10px}
-.standfirst{font-style:italic;font-size:18px;color:#3d382f;margin:0 0 6px}
-.byline{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6b6257;margin:10px 0 14px}
-.cols{column-gap:36px}
-@media(min-width:760px){.cols{column-count:2}}
-.dept{break-inside:avoid;margin:0 0 22px}
-.dept.wide{column-span:all}
-.dept h2{font-size:13px;letter-spacing:.18em;text-transform:uppercase;border-top:2px solid #191713;padding-top:8px;margin:0 0 8px}
-.dept p{margin:0 0 10px}
-.subhead{font-size:15px;margin:12px 0 2px}.etf{color:#6b6257;font-weight:400;font-size:12px}
-.pull{column-span:all;border-top:1px solid #191713;border-bottom:1px solid #191713;margin:24px 0;padding:18px 8px;text-align:center;font-style:italic;font-size:clamp(19px,3vw,24px);line-height:1.45}
-table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 8px}
-th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:left;border-bottom:1px solid #191713;padding:6px 8px}
-td{border-bottom:1px solid #d8d2c4;padding:7px 8px;vertical-align:middle}
-.ideas-wrap{margin:2px 0 6px}
-.idea:last-child{border-bottom:0!important}
-.idea[data-strong="1"]{background:rgba(12,122,85,.05);border-radius:4px;padding-left:12px!important;padding-right:12px!important}
-.heatcap{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b6257;margin-bottom:6px}
-.subtle{color:#6b6257;font-size:11.5px;font-weight:400}
-.foot{font-size:11.5px;color:#6b6257;margin:6px 0 0}
-.tk{font-weight:700;white-space:normal;overflow-wrap:anywhere}.short{color:#b03040;font-size:10.5px;letter-spacing:.08em}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.up{color:#0c7a55}.dn{color:#b03040}
-.reasons{margin-top:6px;font-size:13px;color:#3d382f}
-.chip{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid #d8d2c4;border-radius:3px;padding:1px 5px;color:#6b6257}
-.chip.hi{color:#b03040;border-color:#b03040}
-.glance{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
-.glance figure{margin:0}.glance figcaption{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b6257;margin-top:4px}
-.editorial{background:rgba(25,23,19,.035);padding:16px 18px;border-top:2px solid #191713}
-.signalbox{border:2px solid #191713;padding:16px 18px;margin:8px 0 26px;background:rgba(12,122,85,.05)}
-.signalbox.none{background:rgba(25,23,19,.03)}
-.sigrow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.sigtk{font-size:26px;font-weight:700}
-.signame{font-size:15px;color:#3d382f}
-.sigmove{margin-left:auto;font-variant-numeric:tabular-nums;color:#0c7a55;font-weight:700}
-.sigthesis{font-size:16.5px;margin:8px 0}
-table.evidence td:first-child{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6b6257;width:90px;white-space:nowrap}
-.sigaction{margin:8px 0 0}
-.notice{font-size:13px;font-style:italic;color:#6b6257;text-align:center;margin:8px 0 0}
-footer{margin-top:34px;border-top:2px solid #191713;padding-top:12px;font-size:12.5px;color:#6b6257;text-align:center;letter-spacing:.08em}
-@media(max-width:600px){
-.masthead h1{letter-spacing:.1em}
-.dept table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.glance{gap:14px}
-}
-body{overflow-x:hidden}
-.email-only{display:none}
-@media print{body{background:#fff}.sheet{max-width:none;padding:0}}
-</style></head>
+${paperCss(r.regime)}</style>
+<style>${PAPER_EXTRAS}</style></head>
 <body><div class="sheet">
 <div class="rule"></div><div class="rule thin" style="margin-top:2px"></div>
 <div class="masthead">
@@ -1284,7 +1233,7 @@ ${
     r.signal
       ? `<section class="dept wide signalbox"><h2>The Signal — Today's Conviction Call</h2>
 <div class="sigrow"><span class="sigtk">${esc(r.signal.ticker)}</span><span class="signame">${esc(reportStockName(r.signal.ticker, r.signal.company) ?? '')}</span><span class="sigmove">${esc(r.signal.expectedMove)} · Grade ${esc(r.signal.conviction)}</span></div>
-<p class="sigthesis">${esc(r.signal.thesis)}</p>
+<p class="sigthesis">${esc([r.signal.thesis, r.trialNote].filter(Boolean).join(' '))}</p>
 <table class="evidence"><tbody>
 <tr><td>Chart</td><td>${esc(r.signal.evidence.data)}</td></tr>
 <tr><td>News</td><td>${esc(r.signal.evidence.news)}</td></tr>
@@ -1294,8 +1243,8 @@ ${
 </tbody></table>
 <p class="sigaction"><strong>Action:</strong> ${esc(r.signal.action)}</p>
 </section>`
-      : r.signalWhy
-        ? `<section class="dept wide signalbox none"><h2>The Signal</h2><p class="sigthesis">No conviction call today — ${esc(r.signalWhy)}</p></section>`
+      : r.signalWhy || r.trialNote
+        ? `<section class="dept wide signalbox none"><h2>The Signal</h2><p class="sigthesis">${esc([r.trialNote ?? 'No single idea leads today.', r.signalWhy].filter(Boolean).join(' '))}</p></section>`
         : ''
   }
 <div class="cols">
@@ -1331,6 +1280,8 @@ ${
                 ? 'no size'
                 : b.observation
                   ? 'no ISA route — observation only'
+                  : b.staleReason
+                    ? `not offered: ${esc(b.staleReason.charAt(0).toLowerCase() + b.staleReason.slice(1))}`
                   : b.watchOnly
                     ? 'watch — no size'
                     : b.instrument

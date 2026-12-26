@@ -15,14 +15,14 @@ describe('CalibrationPlot', () => {
       />,
     )
     expect(container.querySelector('svg')).toBeNull()
-    expect(screen.getByText('Engine hit rate')).toBeInTheDocument()
-    expect(screen.getByText('Ordinary candidate')).toBeInTheDocument()
-    expect(screen.getByText('green tape')).toBeInTheDocument()
-    expect(screen.getByText('red tape')).toBeInTheDocument()
-    expect(screen.getByText('65% hit')).toBeInTheDocument()
-    expect(screen.getByText('+25pp vs bar')).toBeInTheDocument()
-    expect(screen.getByText('n=20')).toBeInTheDocument()
-    expect(screen.queryByText('amber tape')).not.toBeInTheDocument()
+    expect(screen.getByText('The app’s ideas')).toBeInTheDocument()
+    expect(screen.getByText('An ordinary stock')).toBeInTheDocument()
+    expect(screen.getByText('rising market')).toBeInTheDocument()
+    expect(screen.getByText('falling market')).toBeInTheDocument()
+    expect(screen.getByText('65% passed')).toBeInTheDocument()
+    expect(screen.getByText('25 points better than ordinary')).toBeInTheDocument()
+    expect(screen.getByText('20')).toBeInTheDocument()
+    expect(screen.queryByText('mixed market')).not.toBeInTheDocument()
   })
 
   it('pools conviction bands and cohorts into one row per direction and tape', () => {
@@ -35,10 +35,10 @@ describe('CalibrationPlot', () => {
         }}
       />,
     )
-    expect(screen.getByText('green tape')).toBeInTheDocument()
-    expect(screen.getByText('long · green tape')).toBeInTheDocument()
-    expect(screen.getByText('52% hit')).toBeInTheDocument()
-    expect(screen.getByText('n=50')).toBeInTheDocument()
+    expect(screen.getByText('rising market')).toBeInTheDocument()
+    expect(screen.getByText('Rise, rising market')).toBeInTheDocument()
+    expect(screen.getByText('52% passed')).toBeInTheDocument()
+    expect(screen.getByText('50')).toBeInTheDocument()
   })
 
   it('shows an empty note when no bucket clears the minimum', () => {
@@ -46,6 +46,6 @@ describe('CalibrationPlot', () => {
       <CalibrationPlot buckets={{ 'long:green:25-40': { n: 3, hits: 1 } }} />,
     )
     expect(container.querySelector('.cal-row')).toBeNull()
-    expect(getByText(/Not enough graded predictions/)).toBeInTheDocument()
+    expect(getByText(/Not enough marked ideas/)).toBeInTheDocument()
   })
 })

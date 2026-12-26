@@ -504,6 +504,20 @@ describe('fallbackIdeasFromBoard', () => {
   })
 })
 
+describe('the Signal on a day when no idea leads', () => {
+  const line = '4 ideas on trial today. None is strong enough to lead. Record so far: 302 of 794 ideas beat the market by at least 1 point without hitting their loss limit.'
+  it("opens with the desk's own count and record, in the same element as before", () => {
+    const html = buildNewspaperHtml({ ...sample, signal: undefined, signalWhy: 'Oil fell again.', trialNote: line } as never, 'x')
+    expect(html).toContain(`<section class="dept wide signalbox none"><h2>The Signal</h2><p class="sigthesis">${line} Oil fell again.</p></section>`)
+    expect(html).not.toContain('No conviction call today')
+  })
+  it('tells the writer never to count days', () => {
+    const brief = SECTIONS.find(x => x.key === 'signal')!.brief
+    expect(brief).toContain('NEVER write "drought"')
+    expect(brief).not.toMatch(/day N/)
+  })
+})
+
 describe('findVerbatimRepeats', () => {
   const prior = `The Signal No conviction call today. No compelling small-cap discovery from social chatter today that meets liquidity or reversal-first criteria. Energy leads while technology fades on the week. XOM 151.71 +4.6%`
   it('flags sentences recycled from the previous edition', () => {

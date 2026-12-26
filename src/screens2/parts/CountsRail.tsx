@@ -38,7 +38,7 @@ function RefusedChip() {
   const date = data?.board?.date ?? null
   return (
     <Link href="/board#refused" className="pill pressable">
-      Refused
+      Turned away
       {date && <RefusedCount date={date} />}
     </Link>
   )

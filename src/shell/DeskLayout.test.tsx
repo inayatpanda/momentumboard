@@ -124,7 +124,7 @@ describe('DeskLayout — the desktop master–detail desk', () => {
     render(<AppShell locationHook={memoryLocation({ path: '/app/today' }).hook} />)
 
     const pane = screen.getByRole('main')
-    expect(await within(pane).findByRole('heading', { level: 1, name: 'Your daily brief' })).toBeInTheDocument()
+    expect(await within(pane).findByRole('heading', { level: 1, name: 'Ideas on trial' }, { timeout: 5000 })).toBeInTheDocument()
     const grid = document.querySelector('.desk2')
     expect(grid).not.toBeNull()
     expect(grid!.classList.contains('desk2-wide')).toBe(true)
@@ -150,7 +150,7 @@ describe('DeskLayout — the desktop master–detail desk', () => {
     setViewport(390)
     render(<AppShell locationHook={memoryLocation({ path: '/app/today' }).hook} />)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your daily brief' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ideas on trial' }, { timeout: 5000 })).toBeInTheDocument()
     expect(document.querySelector('.desk2')).toBeNull()
     expect(screen.queryByRole('complementary', { name: /board column/i })).toBeNull()
     const nav = screen.getByRole('navigation', { name: 'Primary' })
@@ -158,10 +158,10 @@ describe('DeskLayout — the desktop master–detail desk', () => {
     // entries carry `.rail-only`, which CSS hides below 1024px (jsdom applies
     // no stylesheet, so the predicate the CSS reads is what is asserted)
     expect([...nav.querySelectorAll('.v2-tab:not(.rail-only) .v2-tab-label')].map(el => el.textContent?.trim())).toEqual([
-      'Stocks',
       'Today',
-      'News',
-      'Results',
+      'Stocks',
+      'Ideas',
+      'Read',
       'More',
     ])
   })
@@ -203,7 +203,7 @@ describe('DeskLayout — the desktop master–detail desk', () => {
     const location = memoryLocation({ path: '/app/today', record: true })
     render(<AppShell locationHook={location.hook} />)
 
-    await screen.findByRole('heading', { level: 1, name: 'Your daily brief' })
+    await screen.findByRole('heading', { level: 1, name: 'Ideas on trial' }, { timeout: 5000 })
     expect(spies.getSmartMoney).not.toHaveBeenCalled()
     expect(spies.getSeasonality).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog', { name: /analytics/i })).toBeNull()
@@ -213,28 +213,28 @@ describe('DeskLayout — the desktop master–detail desk', () => {
     expect(await screen.findByRole('heading', { name: /^analytics$/i })).toBeInTheDocument()
     await waitFor(() => expect(spies.getSmartMoney).toHaveBeenCalledTimes(1))
     expect(spies.getSeasonality).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('heading', { name: /next-day lean/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /today’s lean/i })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: /analytics/i })).toBeNull()
   })
 
   it('is reactive: widening the window past 1200px builds the desk without a reload', async () => {
     setViewport(1024)
     render(<AppShell locationHook={memoryLocation({ path: '/app/today' }).hook} />)
-    await screen.findByRole('heading', { level: 1, name: 'Your daily brief' })
+    await screen.findByRole('heading', { level: 1, name: 'Ideas on trial' }, { timeout: 5000 })
     expect(document.querySelector('.desk2')).toBeNull()
 
     setViewport(1440)
     fireEvent(window, new Event('resize'))
 
     await waitFor(() => expect(document.querySelector('.desk2')).not.toBeNull())
-    expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Your daily brief' })).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByRole('heading', { level: 1, name: 'Ideas on trial' })).toBeInTheDocument()
   })
 
   it('at desk width /board is the full-width Board page — no column, no duplicate list', async () => {
     setViewport(1440)
     render(<AppShell locationHook={memoryLocation({ path: '/app/board' }).hook} />)
     const pane = screen.getByRole('main')
-    expect(await within(pane).findByRole('heading', { name: /board/i })).toBeInTheDocument()
+    expect(await within(pane).findByRole('heading', { name: /everything the app looked at/i })).toBeInTheDocument()
     expect(screen.queryByRole('complementary', { name: /board column/i })).toBeNull()
     // the seeded row renders ONCE (the page's), never twice
     expect(await screen.findAllByText('NVDA')).toHaveLength(1)
@@ -245,7 +245,7 @@ describe('DeskLayout — the desktop master–detail desk', () => {
     window.history.pushState(null, '', '/app/board#refused')
     render(<AppShell locationHook={memoryLocation({ path: '/app/board' }).hook} />)
     const pane = screen.getByRole('main')
-    const details = (await within(pane).findByText(/the engine said no/i)).closest('details') as HTMLDetailsElement
+    const details = (await within(pane).findByText(/^turned away/i)).closest('details') as HTMLDetailsElement
     expect(details.open).toBe(true)
   })
 
@@ -253,7 +253,7 @@ describe('DeskLayout — the desktop master–detail desk', () => {
     setViewport(1024)
     render(<AppShell locationHook={memoryLocation({ path: '/app/today' }).hook} />)
 
-    await screen.findByRole('heading', { level: 1, name: 'Your daily brief' })
+    await screen.findByRole('heading', { level: 1, name: 'Ideas on trial' }, { timeout: 5000 })
     expect(screen.getByRole('link', { name: /analytics/i })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: /analytics/i })).toBeNull()
   })

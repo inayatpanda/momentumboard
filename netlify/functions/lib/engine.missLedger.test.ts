@@ -112,7 +112,7 @@ describe('gradeOutstanding → the miss ledger', () => {
 
     expect([...store.keys].sort()).toEqual([...GRADING_KEYS, MISS_LEDGER_KEY].sort())
     const ledger = (await store.read<MissLedger>(MISS_LEDGER_KEY))!
-    expect(ledger.days[TRACE_DATE]).toEqual({ checked: 3, unchecked: 0, misses: 3 })
+    expect(ledger.days[TRACE_DATE]).toEqual({ checked: 2, unchecked: 0, misses: 2, sided: true })
 
     // the refused long that ran, charged to the dead zone
     expect(ledger.gates['dead-zone-core']!.cost).toBe(1)
@@ -123,8 +123,8 @@ describe('gradeOutstanding → the miss ledger', () => {
     // the refused short that fell, charged to the evidence contract
     expect(ledger.gates['evidence-fail']!.cost).toBe(1)
 
-    // the bare row, both ways at once
-    expect(ledger.gates.trimmed).toEqual(expect.objectContaining({ cost: 1, saved: 1 }))
+    // the row that never had a side is on neither ledger
+    expect(ledger.gates.trimmed).toBeUndefined()
 
     // …and the SIZED call was never even priced
     expect(ledger.gates['called-full']).toBeUndefined()

@@ -21,3 +21,30 @@ export async function updateSocialLedger(store: AppStore, update: (rows: SocialO
  * Existing ids preserve their original confirmed capture time. */
 export const registerExtractOutcomes = (store: AppStore, extract: VideoExtract) =>
   updateSocialLedger(store, rows => registerSocialClaims(rows, { ...extract, at: Math.max(extract.at, Math.floor(Date.now() / 1000)) }))
+
+/** Put published claims that never reached the ledger into it. The worker that
+ * reads the videos now published without registering from 20 October, so 104
+ * eligible claims were sitting in the feed untracked.
+ *
+ * EVERY eligible claim still held is taken, in the order it was published, and
+ * each keeps the time it reached the app (`extract.at`), so its entry is the
+ * first open after that. Nothing is chosen by how it turned out. Safe to repeat:
+ * a claim already tracked is left alone, and with nothing new nothing is written. */
+export async function catchUpSocialClaims(store: AppStore, nowSec: number, limit = 150): Promise<number> {
+  const extracts = (await store.read<VideoExtract[]>('video-extracts') ?? [])
+    .filter(e => e?.claims?.length && Number.isFinite(e.at) && e.at <= nowSec)
+    .sort((a, b) => a.at - b.at)
+  const known = await store.read<SocialOutcomeRecord[]>(SOCIAL_LEDGER_KEY) ?? []
+  const add = (rows: SocialOutcomeRecord[]) => {
+    let next = rows
+    for (const extract of extracts) {
+      if (next.length - rows.length >= limit) break
+      next = registerSocialClaims(next, extract)
+    }
+    return next
+  }
+  if (add(known).length === known.length) return 0
+  let before = 0
+  const after = await updateSocialLedger(store, rows => { before = rows.length; return add(rows) })
+  return after.length - before
+}

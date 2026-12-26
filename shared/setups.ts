@@ -136,6 +136,11 @@ export function refineRegime(base: RegimeColor, breadthPct: number | null, vixLe
   return r
 }
 
+/** The market light: the index read, checked against breadth and the VIX level.
+ * The engine and everything that quotes the light use this one sum. */
+export const marketLight = (spy: Candle[], qqq: Candle[], breadthPct: number | null, vixLevel: number | null): RegimeColor =>
+  refineRegime(regimeFromCandles(spy, qqq), breadthPct, vixLevel)
+
 /** Breadth: the share of series whose last close sits above its 50-SMA.
  * Needs a minimum sample to mean anything — below that, null. */
 export function breadthAbove50(seriesList: number[][], minSeries = 10): number | null {

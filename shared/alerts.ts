@@ -31,6 +31,9 @@ export interface TickerSnapshot {
   rsi: number | null
   setups: SetupKind[]
   marketOpen: boolean
+  /** No session today, or the daily bars did not arrive — RSI and setups are
+   * then not news, and "no setups" is a gap in the data rather than a change. */
+  noNewBars?: boolean
 }
 
 export interface NewsItem {
@@ -163,6 +166,8 @@ export function evaluateAlerts(
         state.rvolHot[t.symbol] = false
       }
     }
+
+    if (t.noNewBars) continue // keep the remembered zones and setups as they are
 
     // RSI zone entries
     if (t.rsi != null) {

@@ -10,6 +10,7 @@
 // cutover (only the legacy `/api/engine` aggregate and T212 are retired).
 
 import { useSlice } from '../lib/useSlice'
+import { useWide } from '../lib/useWide'
 import { getBoardSlice, getLearning } from '../lib/apiViews'
 import { getCandles, getEventDossiers, getSeasonality, getSmartMoney, type EngineData } from '../lib/api'
 import { LeanPanel } from '../components/quant/LeanPanel'
@@ -21,6 +22,7 @@ type Calibration = NonNullable<EngineData['calibration']>
 type Weights = NonNullable<EngineData['weights']>
 
 export default function AnalyticsPanels() {
+  const wide = useWide(1024)
   const { data: board } = useSlice('board', getBoardSlice)
   const { data: learning } = useSlice('learning', getLearning)
   const { data: season } = useSlice('seasonality:SPY', () => getSeasonality('SPY'))
@@ -54,17 +56,17 @@ export default function AnalyticsPanels() {
 
   return (
     <div className="desk2-panels">
-      <details className="company-detail"><summary>See the evidence: the market outlook</summary><LeanPanel
+      <details open className="company-detail"><summary>How today’s market readings lean</summary><LeanPanel
         board={board?.board ?? null}
         calibration={calibration}
         vixChangePct={vix?.quote?.changePct ?? null}
         analogue={analogueDossier?.analogues ?? null}
-        analogueSym={analogueDossier?.sym}
+        analogueSym={analogueDossier?.name ?? analogueDossier?.sym}
       />
       </details>
-      <details className="company-detail"><summary>See the evidence: prediction accuracy</summary><LearningPanel calibration={calibration} weights={weights} /></details>
-      <details className="company-detail"><summary>See the evidence: seasonal market patterns</summary><SeasonalityPanel data={season ?? null} /></details>
-      <details id="funds" open={typeof window !== 'undefined' && window.location.hash === '#funds'} className="company-detail"><summary>See the evidence: what funds hold</summary><SmartMoneyPanel data={smart ?? null} /></details>
+      <details open={wide} className="company-detail"><summary>What the engine has learned</summary><LearningPanel calibration={calibration} weights={weights} /></details>
+      <details open className="company-detail"><summary>How each month has usually gone</summary><SeasonalityPanel data={season ?? null} /></details>
+      <details id="funds" open={wide || (typeof window !== 'undefined' && window.location.hash === '#funds')} className="company-detail"><summary>What large funds hold</summary><SmartMoneyPanel data={smart ?? null} /></details>
     </div>
   )
 }

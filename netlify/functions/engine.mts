@@ -374,6 +374,13 @@ async function viewPaperBook() {
   return { book: book ?? null, months: arr(months) }
 }
 
+/** ?view=trial — how the ideas have really done, for every reader. */
+async function viewTrial() {
+  const { readTrialRecord } = await import('./lib/trialRecord')
+  const { cachedCandles } = await import('./lib/marketCache')
+  return readTrialRecord(blobAppStore, () => cachedCandles('SPY'), Math.floor(Date.now() / 1000))
+}
+
 const SYM_RE = /^[A-Z0-9.\-]{1,12}$/
 
 /** Near-miss factor prose is ~85% of the record's bytes (recon §3.3a) — the
@@ -674,6 +681,7 @@ export default async (req: Request) => {
       return json(await viewLedger(days))
     }
     if (view === 'paper-book') return json(await viewPaperBook())
+    if (view === 'trial') return json(await viewTrial())
     return json({ error: 'unknown view' }, 400)
   }
 

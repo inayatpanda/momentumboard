@@ -6,14 +6,15 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { memoryLocation } from 'wouter/memory-location'
 import AppShell from './AppShell'
+import { ROUTES } from './routes'
 
 // non-static: the catch-all NAVIGATES to /app/, a static hook would pin it
 const at = (path: string) => memoryLocation({ path: `/app${path}` }).hook
 
 describe('AppShell', () => {
-  it('opens Stocks at /app/', async () => {
+  it('opens Today, the skyline, at /app/', async () => {
     render(<AppShell locationHook={at('/')} />)
-    expect(await screen.findByRole('heading', { level: 1, name: 'Stocks' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Your stocks against the market' })).toBeInTheDocument()
   })
 
   // THE PHONE BAR IS THE RATIFIED FIVE, and owner iteration 2 did not touch it:
@@ -23,33 +24,27 @@ describe('AppShell', () => {
   // predicate the CSS reads, and the only form that is honest here (a
   // visibility assertion in jsdom would pass for a reason unrelated to the
   // media query).
-  it('shows exactly the five ratified nav labels, in order — Board is routable but unlabelled', () => {
+  it('shows exactly five tabs on the phone, in order', () => {
     render(<AppShell locationHook={at('/')} />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     const labels = [...nav.querySelectorAll('.v2-tab:not(.rail-only) .v2-tab-label')].map(el => el.textContent?.trim())
-    expect(labels).toEqual(['Stocks', 'Today', 'News', 'Results', 'More'])
+    expect(labels).toEqual(['Today', 'Stocks', 'Ideas', 'Read', 'More'])
   })
 
-  // …and the RAIL shows ten: the ratified five plus five promoted out of
-  // More — Analytics rides the rail until it earns a phone tab of its own. Owner 2026-08-17 recut the set three times in one day: Gates &
-  // learning DEMOTED ("present twice, outside and inside More"), in its slot a
-  // fresh tab for the daily edition ("instead of Gates and learning… a new
-  // fresh tab, move… just the Today paper"), and then YouTube & social ("all in a
-  // new page/tab altogether") FIRST of the promoted — the most-visited of them.
-  it('carries five rail-only entries — Analytics, YouTube & social, Research, Calendar, Daily report; Gates demoted', () => {
+  // …and the rail lists the pages that live inside Ideas and Read as well,
+  // because it has the height for them. Nothing is listed twice.
+  it('carries the pages inside Ideas and Read on the wide-screen rail', () => {
     render(<AppShell locationHook={at('/')} />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     const labels = [...nav.querySelectorAll('.v2-tab-label')].map(el => el.textContent?.trim())
-    expect(labels).toEqual(['Stocks', 'Today', 'News', 'Results', 'Analytics', 'YouTube & social', 'Research', 'Calendar', 'Daily report', 'More'])
-    const railOnly = [...nav.querySelectorAll('.v2-tab.rail-only .v2-tab-label')].map(el => el.textContent?.trim())
-    expect(railOnly).toEqual(['Analytics', 'YouTube & social', 'Research', 'Calendar', 'Daily report'])
+    expect(labels).toEqual(['Today', 'Stocks', 'Ideas', 'Results', 'Analytics', 'Read', 'Daily report', 'News', 'YouTube & social', 'Research', 'Calendar', 'More'])
   })
 
   it('the promoted entries link to their real routes', () => {
     render(<AppShell locationHook={at('/')} />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     const hrefs = [...nav.querySelectorAll('.v2-tab.rail-only')].map(a => a.getAttribute('href'))
-    expect(hrefs).toEqual(['/app/analytics', '/app/more/street', '/app/more/research', '/app/more/calendar', '/app/more/paper'])
+    expect(hrefs).toEqual(['/app/record', '/app/analytics', '/app/more/paper', '/app/intel', '/app/more/street', '/app/more/research', '/app/more/calendar'])
   })
 
   it('lights YouTube & social’s own rail row inside the page, with a glyph of its own', () => {
@@ -65,26 +60,25 @@ describe('AppShell', () => {
     expect(new Set(glyphs).size).toBe(glyphs.length)
   })
 
-  it('a promoted page lights its own row, and marks the nav so the rail can dim the More parent', () => {
+  it('a promoted page lights its own row, and marks the nav so the rail can quiet its parent', () => {
     render(<AppShell locationHook={at('/more/research')} />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     expect(nav).toHaveClass('on-promoted')
     const research = [...nav.querySelectorAll('.v2-tab')].find(a => a.textContent?.includes('Research'))!
     expect(research).toHaveClass('on')
     expect(research).toHaveAttribute('aria-current', 'page')
-    // the phone's More tab still lights inside these pages — that is the bar
-    // that was ratified, and only CSS (≥1024px) quiets it on the rail
-    const more = [...nav.querySelectorAll('.v2-tab:not(.rail-only)')].find(a => a.textContent?.includes('More'))!
-    expect(more).toHaveClass('on')
+    // on the phone the parent tab is the only one it has, so it stays lit
+    const parent = [...nav.querySelectorAll('.v2-tab:not(.rail-only)')].find(a => a.textContent?.includes('Read'))!
+    expect(parent).toHaveClass('on')
   })
 
-  it('the demoted Gates page routes fine but lights only More — no rail row of its own', async () => {
+  it('How predictions work lights Ideas, with no rail row of its own', async () => {
     render(<AppShell locationHook={at('/more/gates')} />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     expect(nav).not.toHaveClass('on-promoted')
     expect([...nav.querySelectorAll('.v2-tab-label')].some(el => el.textContent?.includes('Gates'))).toBe(false)
-    const more = [...nav.querySelectorAll('.v2-tab')].find(a => a.textContent?.includes('More'))!
-    expect(more).toHaveClass('on')
+    const ideas = [...nav.querySelectorAll('.v2-tab')].find(a => a.textContent?.includes('Ideas'))!
+    expect(ideas).toHaveClass('on')
   })
 
   it('deep-links a stock page with its symbol', async () => {
@@ -96,7 +90,7 @@ describe('AppShell', () => {
 
   it('routes /board even though it has no tab', async () => {
     render(<AppShell locationHook={at('/board')} />)
-    expect(await screen.findByText(/board/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /everything the app looked at/i })).toBeInTheDocument()
   })
 
   it('routes Analytics as a normal page rather than a drawer', async () => {
@@ -105,8 +99,14 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog', { name: /analytics/i })).toBeNull()
   })
 
-  it('sends unknown routes home to Stocks', async () => {
+  it('sends unknown routes home to Today', async () => {
     render(<AppShell locationHook={at('/no-such-page')} />)
-    expect(await screen.findByRole('heading', { level: 1, name: 'Stocks' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Your stocks against the market' })).toBeInTheDocument()
+  })
+
+  // No feature may be lost: every address that was ever a page still is one.
+  it('keeps every address the app has ever had', () => {
+    const paths = ROUTES.map(r => r.path)
+    for (const p of ['/', '/stocks', '/stocks/movers', '/stocks/sectors', '/stock/:sym', '/today', '/board', '/intel', '/record', '/analytics', '/more', '/more/gates', '/more/street', '/more/research', '/more/calendar', '/more/paper', '/settings']) expect(paths, p).toContain(p)
   })
 })

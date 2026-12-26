@@ -1,12 +1,21 @@
 /* ============================================================================
-   STREETSIGNAL v2 TOKENS — neutral surfaces, blue controls, readable data.
-   Refined for the mobile investment-app interface (owner, 2026-10-20).
+   STREETSIGNAL TOKENS. Marine Drive (owner, 26 Dec 2026): the city front after
+   sunset in dark, the same front in the morning in light.
 
    Two themes, stamped as data-theme on <html> by the index.html boot script.
-   GREEN/RED ARE RESERVED for long/short & P&L; blue marks controls.
-   Both themes use solid surfaces; colour carries meaning rather than decoration.
+   --lamp marks what the reader can press and what is chosen; --long and
+   --short are kept for rises and falls; --water marks "behind the market".
+   Light is cream, never white; dark keeps every word bright.
    ========================================================================== */
 
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo-var.woff2') format('woff2-variations');
+}
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -23,39 +32,69 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #101216;
-  --surface-1: #191c21;
-  --surface-2: #22262d;
-  --surface-glass: #191c21;
-  --border: #2d323b;
-  --text: #f3f5f7;
-  --text-dim: #a3acb9;
-  --accent: #71b8ff;
-  --accent-soft: #8fc7ff;
-  --accent-bar: #71b8ff;
-  --long: #34c57f;
-  --short: #f87171;
-  --warn: #f0a35e;
-  --radius-card: 16px;
+  --bg: #062b42;
+  --surface-1: #0c3a54;
+  --surface-2: #134866;
+  --surface-glass: #0c3a54;
+  --border: #2a5b78;
+  --text: #ffffff;
+  --text-dim: #cfe0ec;
+  --accent: #ffd98c;
+  --accent-soft: #ffe7b5;
+  --accent-bar: #ffd98c;
+  --on-accent: #0a2a3c;
+  --water: #8df0ea;
+  --long: #7ce6a8;
+  --short: #ffa795;
+  --warn: #ffc078;
+  --radius-card: 14px;
   --shadow-card: none;
-  --nav-blur: rgba(16, 18, 22, 0.96);
+  --nav-blur: #062b42;
 }
 
 :root[data-theme='light'] {
-  --bg: #f7f8fa;
-  --surface-1: #ffffff;
-  --surface-2: #eef1f5;
-  --surface-glass: #ffffff;
-  --border: #e4e8ed;
-  --text: #171d25;
-  --text-dim: #626d7b;
-  --accent: #006bd6;
-  --accent-soft: #1976d2;
-  --accent-bar: #006bd6;
-  --long: #128a54;
-  --short: #c23a3a;
-  --warn: #b06a1f;
-  --radius-card: 16px;
+  --bg: #fbf3e1;
+  --surface-1: #fffaf0;
+  --surface-2: #f1e6cd;
+  --surface-glass: #fffaf0;
+  --border: #dccfae;
+  --text: #12303c;
+  --text-dim: #44606b;
+  --accent: #0a6478;
+  --accent-soft: #0a6478;
+  --accent-bar: #0a6478;
+  --on-accent: #fffaf0;
+  --water: #0b6f80;
+  --long: #0d6b43;
+  --short: #b0301f;
+  --warn: #8d5200;
+  --radius-card: 14px;
   --shadow-card: none;
-  --nav-blur: rgba(255, 255, 255, 0.96);
+  --nav-blur: #fbf3e1;
+}
+
+/* The names the older panels and the price chart paint with, pointed at the
+   palette above so that no screen keeps colours of its own. */
+:root[data-theme='dark'], :root[data-theme='light'] {
+  --panel: var(--surface-1);
+  --panel-2: var(--surface-2);
+  --muted: var(--text-dim);
+  --faint: var(--text-dim);
+  --line: var(--border);
+  --blue: var(--accent);
+  --green: var(--long);
+  --red: var(--short);
+  --amber: var(--warn);
+  --gold: var(--accent);
+  --blue-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --green-soft: color-mix(in srgb, var(--long) 22%, transparent);
+  --red-soft: color-mix(in srgb, var(--short) 22%, transparent);
+  --amber-soft: color-mix(in srgb, var(--warn) 18%, transparent);
+  --gold-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --card-grad: none;
+  --bar-fill: var(--accent);
+  --bar-track: var(--surface-2);
+  --shadow: none;
+  --font-ui: 'Archivo', -apple-system, system-ui, sans-serif;
+  --font-num: 'Archivo', -apple-system, system-ui, sans-serif;
 }

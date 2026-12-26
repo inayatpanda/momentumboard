@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseInfoTable, fetchFundMoves, diff13F, matchSmartMoney, matchesIssuer, normIssuer, type FundMoves } from './edgar'
+import { parseInfoTable, fetchFundMoves, keepFundMoves, FUNDS, FUND_MOVES_KEY, diff13F, matchSmartMoney, matchesIssuer, normIssuer, type FundMoves } from './edgar'
 
 const xml = `<informationTable xmlns="http://www.sec.gov/edgar/document/thirteenf/informationtable">
 <infoTable><nameOfIssuer>APPLE INC</nameOfIssuer><value>1000000</value><shrsOrPrnAmt><sshPrnamt>5000</sshPrnamt></shrsOrPrnAmt></infoTable>
@@ -30,6 +30,34 @@ describe('institutional evidence guards', () => {
       return url.includes('/old/') ? new Response('Unavailable',{status:503}) : new Response(xml)
     }
     expect(await fetchFundMoves('123','Test',fetcher)).toBeNull()
+  })
+})
+
+describe('Pershing Square, stuck at its May filing', () => {
+  // the two filers' own lists of filings, as SEC held them on 26 December 2026
+  const lists: Record<string, object> = {
+    '0001336528': { form: ['13F-NT', '13F-NT', '13F-HR', '13F-HR'], accessionNumber: ['n2', 'n1', 'h2', 'h1'], filingDate: ['2026-11-16', '2026-08-14', '2026-05-15', '2026-02-17'] },
+    '0002026053': { form: ['13F-HR', '13F-HR/A', '13F-HR'], accessionNumber: ['q3', 'q2a', 'q2'], filingDate: ['2026-11-16', '2026-11-16', '2026-08-14'] },
+  }
+  const row = (n: string, shares: number) => `<infoTable><nameOfIssuer>${n}</nameOfIssuer><value>${shares * 10}</value><sshPrnamt>${shares}</sshPrnamt></infoTable>`
+  const fetcher: typeof fetch = async input => {
+    const url = String(input)
+    if (url.includes('/submissions/')) return Response.json({ filings: { recent: lists[url.match(/CIK(\d+)/)![1]] } })
+    if (url.endsWith('index.json')) return Response.json({ directory: { item: [{ name: 'primary_doc.xml' }, { name: 'holdings.xml' }] } })
+    return new Response(url.includes('/q3/') ? row('PERSHING SQUARE INC', 900) + row('UBER TECHNOLOGIES INC', 20) : row('AMAZON COM INC', 5))
+  }
+  it('is read from the company that now reports its holdings', async () => {
+    const fund = FUNDS.find(f => f.name === 'Pershing Square')!
+    const moves = await fetchFundMoves(fund.cik, fund.name, fetcher)
+    expect(moves?.filedAt).toBe('2026-11-16')
+    expect(moves?.newPositions.map(p => p.issuer)).toEqual(['UBER TECHNOLOGIES INC']) // its own shares are not a pick
+    expect((await fetchFundMoves('0001336528', 'old filer', fetcher))?.filedAt).toBe('2026-05-15')
+  })
+  it('the page keeps every fund, including one that could not be read today', async () => {
+    const m = (fund: string, filedAt: string): FundMoves => ({ fund, filedAt, newPositions: [], increased: [], exited: [] })
+    const saved = new Map<string, unknown>([[FUND_MOVES_KEY, { at: 1, funds: [m('Baupost Group', '2026-08-13'), m('Third Point', '2026-08-14'), m('No longer followed', '2020-01-01')] }]])
+    await keepFundMoves({ read: async <T,>(k: string) => (saved.get(k) as T) ?? null, write: async (k, v) => void saved.set(k, v) }, [m('Third Point', '2026-11-16')], 9)
+    expect(saved.get(FUND_MOVES_KEY)).toEqual({ at: 9, funds: [m('Third Point', '2026-11-16'), m('Baupost Group', '2026-08-13')] })
   })
 })
 

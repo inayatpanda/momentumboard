@@ -65,7 +65,7 @@ describe('GatesLearning', () => {
       await seedLearning(mkLearning({ gateState: { gates: [mkGate({ label: 'dead zone', current: 22.5, bounds: { min: 20, max: 25 } })] } }))
       withRouter()
       const gates = await screen.findByLabelText('Gates')
-      expect(within(gates).getByText('dead zone')).toBeInTheDocument()
+      expect(within(gates).getByText('Lowest score allowed')).toBeInTheDocument()
       expect(within(gates).getByText('22.5')).toBeInTheDocument()
       const barRow = gates.querySelector('.gl-gate-bar-row') as HTMLElement
       expect(within(barRow).getByText('20')).toBeInTheDocument()
@@ -154,9 +154,9 @@ describe('GatesLearning', () => {
       )
       withRouter()
       const gates = await screen.findByLabelText('Gates')
-      expect(within(gates).getByText(/the conviction bar — below this composite score, no call/i)).toBeInTheDocument()
-      expect(within(gates).getByText(/the payoff floor — a setup must promise at least this much move/i)).toBeInTheDocument()
-      expect(within(gates).getByText(/how much soft evidence \(news, social\) can add on top of the chart/i)).toBeInTheDocument()
+      expect(within(gates).getByText(/must score at least this much/i)).toBeInTheDocument()
+      expect(within(gates).getByText(/expected to move by at least this many percent/i)).toBeInTheDocument()
+      expect(within(gates).getByText(/the most that news and social posts can add/i)).toBeInTheDocument()
     })
 
     // DERIVED, NOT HARDCODED: `loosen` is the sign that loosens the funnel, so
@@ -173,7 +173,7 @@ describe('GatesLearning', () => {
       expect(cards).toHaveLength(gates.length)
       cards.forEach((card, i) => {
         const ends = [...card.querySelectorAll('.gl-gate-end')].map(el => el.textContent)
-        const expected = GATE_BOUNDS[gates[i]].loosen === -1 ? ['looser', 'tighter'] : ['tighter', 'looser']
+        const expected = GATE_BOUNDS[gates[i]].loosen === -1 ? ['easier', 'stricter'] : ['stricter', 'easier']
         expect(ends).toEqual(expected)
       })
     })
@@ -189,15 +189,15 @@ describe('GatesLearning', () => {
       expect(within(weights).getByText('momentum')).toBeInTheDocument()
       expect(within(weights).getByText('0.50 → 0.60')).toBeInTheDocument()
       // (0.8 − 1.0) / 1.0 = −20%; (0.6 − 0.5) / 0.5 = +20%
-      expect(within(weights).getByText('trusts it 20.0% less than launch')).toBeInTheDocument()
-      expect(within(weights).getByText('trusts it 20.0% more than launch')).toBeInTheDocument()
+      expect(within(weights).getByText('counts 20% less than at the start')).toBeInTheDocument()
+      expect(within(weights).getByText('counts 20% more than at the start')).toBeInTheDocument()
     })
 
     it('says "unchanged" rather than inventing a 0.0% move', async () => {
       await seedLearning(mkLearning({ weights: { base: { news: 0.4 }, current: { news: 0.4 }, history: [] } }))
       withRouter()
       const weights = await screen.findByLabelText('Factor trust')
-      expect(within(weights).getByText('unchanged since launch')).toBeInTheDocument()
+      expect(within(weights).getByText('unchanged since the start')).toBeInTheDocument()
     })
   })
 
@@ -216,7 +216,7 @@ describe('GatesLearning', () => {
       expect(within(roster).getByText('NVDA')).toBeInTheDocument()
       expect(within(roster).getByText(/joined NVDA/)).toBeInTheDocument()
       expect(within(roster).getByText(/dropped OLD \(quiet 21 days\)/)).toBeInTheDocument()
-      expect(within(roster).getByText(/the names the engine actively hunts on/i)).toBeInTheDocument()
+      expect(within(roster).getByText(/looks at these every day/i)).toBeInTheDocument()
     })
   })
 
@@ -225,11 +225,11 @@ describe('GatesLearning', () => {
       await seedLearning(mkLearning({ channelCred: { alpha: { graded: 12, hits: 7, avgExcess: 3.4 } } }))
       withRouter()
       const table = await screen.findByLabelText('Channel credibility')
-      expect(within(table).getByText(/which YouTube\/Reddit callers have earned trust/i)).toBeInTheDocument()
+      expect(within(table).getByText(/stock calls from YouTube and Reddit, marked against the market/i)).toBeInTheDocument()
       expect(within(table).getByText('alpha')).toBeInTheDocument()
       expect(within(table).getByText('12')).toBeInTheDocument()
       expect(within(table).getByText('7')).toBeInTheDocument()
-      expect(within(table).getByText('+3.4pp')).toBeInTheDocument()
+      expect(within(table).getByText('+3.4 points')).toBeInTheDocument()
     })
   })
 
@@ -297,7 +297,7 @@ describe('GatesLearning — the numbers stop lying about themselves', () => {
       await seedLearning(mkLearning({ gateState: { gates: [mkGate({ gate: 'contextCap', label: 'context cap', current: 12, bounds: { min: 12, max: 16 } })] } }))
       withRouter()
       const gates = await screen.findByLabelText('Gates')
-      expect(within(gates).getByLabelText('context cap sits at 12 on a scale from 12 to 16')).toBeInTheDocument()
+      expect(within(gates).getByLabelText('How much news can count sits at 12 on a scale from 12 to 16')).toBeInTheDocument()
     })
   })
 

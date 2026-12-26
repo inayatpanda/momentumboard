@@ -290,7 +290,7 @@ export default function Street2() {
   return (
     <div className="stt">
       <RefreshStrip refreshing={refreshing} pull={pull} onRefresh={refresh} />
-      <div className="street-heading"><div><p className="stocks-eyebrow">YOUR FOLLOWED CHANNELS</p><h1>YouTube & social</h1></div><Link href="/">Stocks ↗</Link></div>
+      <div className="street-heading"><div><h1>YouTube & social</h1></div><Link href="/">Stocks ↗</Link></div>
       <p className="cc-reason stt-intro">What creators are saying, what supports it and what happened next.</p>
       {wire && <button className="street-status" onClick={() => setView('tracking')}><span className="street-status__dot" aria-hidden="true" /><span>{wire.videoIngestion?.lastExtractAt ? `Latest analysis ${relativeStamp(wire.videoIngestion.lastExtractAt)}` : videos.length ? `${videos.length} completed videos in the feed` : 'Waiting for the first completed analysis'}<small>{queueSummary}</small></span><span aria-hidden="true">→</span></button>}
       <div className="stocks-tabs street-tabs" role="tablist" aria-label="Channel research views">

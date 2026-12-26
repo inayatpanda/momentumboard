@@ -1,8 +1,10 @@
 import type { Candle } from '../types'
 import { round1 } from './types'
+import type { SocialOutcomeRecord } from './socialOutcomes'
 
-// Legacy channel-grade schema, retained for archived reports and migrations.
-// Production learning now uses socialOutcomes.ts and the durable source ledger.
+// How often each channel's calls beat the market. The grades come from
+// socialOutcomes.ts and the durable source ledger (creditChannels below);
+// gradeChannelStances is the older grader, kept for archived reports.
 // Subscription preferences never confer an accuracy prior.
 
 export interface ChannelCredEntry {
@@ -81,4 +83,29 @@ export function gradeChannelStances(
     }
   }
   return { state, graded }
+}
+
+/** Add finished calls from the source ledger to each channel's running score.
+ * This list stood still from 19 October: its old grader was retired and nothing
+ * took over. A repeat of a call still running is not a second call, and a claim
+ * already scored (the same video and name) is never scored twice. */
+export function creditChannels(state: ChannelCredState, records: readonly SocialOutcomeRecord[]): { state: ChannelCredState; added: number } {
+  const next: ChannelCredState = { ...state }
+  const seen = new Set(Object.values(state).flatMap(e => (e?.recent ?? []).map(r => r.key)))
+  let added = 0
+  for (const r of records) {
+    const key = `${r.sourceUrl}|${r.sym}`
+    if (!r.app || r.id !== r.campaignId || seen.has(key)) continue
+    const old = next[r.channel] ?? { graded: 0, hits: 0, sumExcess: 0, recent: [] }
+    const hit = r.app.excessPct > 0
+    next[r.channel] = {
+      graded: old.graded + 1,
+      hits: old.hits + Number(hit),
+      sumExcess: round1(old.sumExcess + r.app.excessPct),
+      recent: [...(old.recent ?? []), { key, at: r.availableAt, sym: r.sym, stance: r.stance, hit }].slice(-1000),
+    }
+    seen.add(key)
+    added++
+  }
+  return { state: next, added }
 }

@@ -12,7 +12,8 @@ import BoardColumn from './parts/BoardColumn'
 export default function Board() {
   return (
     <div className="board2">
-      <h1>Board</h1>
+      <h1>Everything the app looked at</h1>
+      <p className="cc-reason">Today’s ideas, the ones still building, and every stock a check turned away.</p>
       <BoardColumn />
     </div>
   )

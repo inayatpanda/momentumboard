@@ -25,7 +25,7 @@ import { EventRadarStrip } from './parts/EventRadarStrip'
 import { IntradayFlagsStrip } from './parts/IntradayFlagsStrip'
 import { OpenCallsStrip } from './parts/OpenCallsStrip'
 import { YesterdayStrip } from './parts/YesterdayStrip'
-import Today from './Today'
+import Ideas from './Ideas'
 
 vi.mock('../lib/apiViews', async () => {
   const actual = await vi.importActual<typeof import('../lib/apiViews')>('../lib/apiViews')
@@ -321,7 +321,7 @@ describe('CountsRail', () => {
     expect(screen.getByText('1')).toHaveClass('num')
     // no board slice cached here, so no date, so no funnel — the chip degrades
     // to exactly what it always was rather than guessing a number
-    expect(screen.getByText(/^refused$/i)).toBeInTheDocument()
+    expect(screen.getByText(/^turned away$/i)).toBeInTheDocument()
   })
 
   // VISIBILITY WAVE (2026-08-17). Two chips quantified and a third bare reads
@@ -344,7 +344,7 @@ describe('CountsRail', () => {
     await db.slices.put({ key: 'board', data: mkBoardData([]), fetchedAt: Date.now() })
     await db.slices.put({ key: 'funnel:2026-08-14', data: { date: null, missing: true, refusals: [], published: [], nearMisses: [] }, fetchedAt: Date.now() })
     withRouter(<CountsRail board={[]} />)
-    expect(await screen.findByText(/^refused$/i)).toBeInTheDocument()
+    expect(await screen.findByText(/^turned away$/i)).toBeInTheDocument()
   })
 })
 
@@ -441,7 +441,7 @@ describe('IntradayFlagsStrip', () => {
 
   it('says "scanned — nothing" once a scan has actually run empty', () => {
     withRouter(<IntradayFlagsStrip blob={mkBlob([])} />)
-    expect(screen.getByText(/no clean intraday entries/i)).toBeInTheDocument()
+    expect(screen.getByText(/none of this morning’s ideas at its planned price/i)).toBeInTheDocument()
   })
 
   it('renders one row per symbol with the kind badge, the level and the honest not-a-new-call line', () => {
@@ -451,7 +451,7 @@ describe('IntradayFlagsStrip', () => {
     expect(screen.getByText(/entry zone/i)).toBeInTheDocument()
     expect(screen.getByText(/breakout/i)).toBeInTheDocument()
     expect(screen.getByText(/128.9 vs 128.4/)).toHaveClass('num')
-    expect(screen.getByText(/not new calls/i)).toBeInTheDocument()
+    expect(screen.getByText(/not new ones/i)).toBeInTheDocument()
   })
 
   it('keeps only the FRESHEST flag per symbol across the day’s scans', () => {
@@ -593,14 +593,14 @@ describe('EventRadarStrip', () => {
   it('renders a dated row per print, symbol linked, stage shown', () => {
     withRouter(<EventRadarStrip radar={{ entries: [mkEvent()] }} now={NOW} />)
     expect(screen.getByRole('link', { name: 'AVGO' })).toHaveAttribute('href', '/app/stock/AVGO')
-    expect(screen.getByText('reports in 3d')).toBeInTheDocument()
+    expect(screen.getByText('reports in 3 days')).toBeInTheDocument()
     expect(screen.getByText(/20 Aug/)).toHaveClass('num')
     expect(screen.getByText('trending')).toBeInTheDocument()
   })
 
   it('counts from the reader’s own day, ignoring the number the blob was baked with', () => {
     withRouter(<EventRadarStrip radar={{ entries: [mkEvent({ date: '2026-08-20', daysToPrint: 0 })] }} now={NOW} />)
-    expect(screen.getByText('reports in 3d')).toBeInTheDocument()
+    expect(screen.getByText('reports in 3 days')).toBeInTheDocument()
     expect(screen.queryByText('reports today')).not.toBeInTheDocument()
   })
 
@@ -614,7 +614,7 @@ describe('EventRadarStrip', () => {
   // a print whose result the reader could already look up.
   it('a print already past says so, instead of claiming it is today', () => {
     withRouter(<EventRadarStrip radar={{ entries: [mkEvent({ date: '2026-08-14', daysToPrint: 0 })] }} now={NOW} />)
-    expect(screen.getByText("reported — awaiting the print's read")).toBeInTheDocument()
+    expect(screen.getByText('has reported; not read yet')).toBeInTheDocument()
   })
 
   it('turns over at LONDON midnight, not the reader’s and not UTC’s', () => {
@@ -623,7 +623,7 @@ describe('EventRadarStrip', () => {
       <EventRadarStrip radar={{ entries: [mkEvent({ date: '2026-08-18' }), mkEvent({ sym: 'AMD', date: '2026-08-17' })] }} now={justAfterMidnight} />,
     )
     expect(screen.getByText('reports today')).toBeInTheDocument()
-    expect(screen.getByText("reported — awaiting the print's read")).toBeInTheDocument()
+    expect(screen.getByText('has reported; not read yet')).toBeInTheDocument()
   })
 
   it('sorts nearest first, pushes the already-reported to the back, and caps at six', () => {
@@ -644,7 +644,7 @@ describe('EventRadarStrip', () => {
 
   it('falls back to the blob’s own count when an entry has no readable date', () => {
     withRouter(<EventRadarStrip radar={{ entries: [mkEvent({ date: '', daysToPrint: 2 })] }} now={NOW} />)
-    expect(screen.getByText('reports in 2d')).toBeInTheDocument()
+    expect(screen.getByText('reports in 2 days')).toBeInTheDocument()
   })
 })
 
@@ -782,20 +782,20 @@ describe('Today', () => {
       liveGraded: 10, liveHits: 6, latestBrier: 0.21,
     }
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     const cockpit = await screen.findByLabelText('Decision cockpit')
-    expect(within(cockpit).getByText(/published predictions/i)).toBeInTheDocument()
+    expect(within(cockpit).getByText(/ideas today/i)).toBeInTheDocument()
     expect(within(cockpit).queryByText(/2–3 sessions/i)).not.toBeInTheDocument()
     expect(within(cockpit).getByText(/NVDA short→long/)).toBeInTheDocument()
-    expect(within(cockpit).getByText(/Probability error \(Brier score\): 0.210/)).toBeInTheDocument()
+    expect(within(cockpit).getByText(/How far off the odds were \(Brier score\): 0.210/)).toBeInTheDocument()
     expect(within(cockpit).getByText(/long R2 \(n=18\).*short R1 \(n=9\)/i)).toBeInTheDocument()
   })
 
   it('paints a cached board slice without waiting for the network', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() - 200_000 })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: /your daily brief/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /ideas on trial/i })).toBeInTheDocument()
   })
 
   // THE TIME-AWARENESS LINE (dynamism wave). The board has always carried its
@@ -804,7 +804,7 @@ describe('Today', () => {
   // both, and its own test file pins the clock — this one only checks the seam).
   it('renders the session line under the heading, stamped with the board’s own generatedAt', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     const line = document.querySelector('.session-line')
     expect(line?.textContent).toMatch(/^US /)
@@ -813,7 +813,7 @@ describe('Today', () => {
 
   it('still says where the session stands on a morning with no board at all', async () => {
     await db.slices.put({ key: 'board', data: { ...mkBoardData([]), board: null }, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText(NO_BOARD_YET)).toBeInTheDocument()
     const line = document.querySelector('.session-line')
     expect(line?.textContent).toMatch(/^US /)
@@ -825,7 +825,7 @@ describe('Today', () => {
   // src/lib/usePullRefresh.test.tsx; this is the seam.
   it('the refresh affordance asks the board slice for fresh bytes and shows it working', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     // the count BEFORE the press — this file shares one module mock across
     // every case, so what matters is the delta the press causes
@@ -844,7 +844,7 @@ describe('Today', () => {
     data.board!.generatedAt = Date.parse('2026-08-17T05:42:00Z')
     await writeSeenMarks({ boardGeneratedAt: Date.parse('2026-08-14T05:40:00Z'), newsTopAt: null })
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByLabelText(/new board since your last visit/i)).toBeInTheDocument()
   })
 
@@ -852,14 +852,14 @@ describe('Today', () => {
     const data = mkBoardData([mkRow()])
     data.board!.generatedAt = Date.parse('2026-08-17T05:42:00Z')
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    const { unmount } = withRouter(<Today />)
+    const { unmount } = withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     expect(screen.queryByLabelText(/new board/i)).not.toBeInTheDocument() // first visit
     unmount()
 
     resetSeenMarks()
     await writeSeenMarks({ boardGeneratedAt: Date.parse('2026-08-17T05:42:00Z'), newsTopAt: null })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     expect(screen.queryByLabelText(/new board/i)).not.toBeInTheDocument()
   })
@@ -868,7 +868,7 @@ describe('Today', () => {
   // rules live in parts/TodayHeadlines.test.tsx.
   it('carries the desk’s three newest headlines, and nothing when the desk is cold', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    const { unmount } = withRouter(<Today />)
+    const { unmount } = withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     expect(screen.queryByLabelText('Headlines')).not.toBeInTheDocument()
     unmount()
@@ -878,7 +878,7 @@ describe('Today', () => {
       data: [{ title: 'Chipmaker lifts guidance', url: 'https://x.com/1', syms: ['NVDA'], score: 80, why: 'guidance', at: Math.floor(Date.now() / 1000), source: 'Reuters' }],
       fetchedAt: Date.now(),
     })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     fireEvent.click(screen.getByText('News & upcoming events'))
     expect(await screen.findByLabelText('Headlines')).toBeInTheDocument()
     expect(screen.getByText('Chipmaker lifts guidance')).toBeInTheDocument()
@@ -895,7 +895,7 @@ describe('Today', () => {
       data: [{ symbol: 'NVDA', price: 128.4, prevClose: 130, changePct: -1.2, currency: 'USD', todayVolume: null, asOf: 1_755_201_600, source: 'finnhub' }],
       fetchedAt: Date.now(),
     })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     // the label's first word is the reader's own session state, so match the
     // half of the line that is the same at every hour
     await waitFor(() => expect(document.querySelector('.cc-live')?.textContent).toMatch(/128\.40 · 1\.9% below entry$/))
@@ -907,16 +907,16 @@ describe('Today', () => {
   // pins the clock and covers the day arithmetic itself.
   it('labels a updated on an earlier day, above the cards', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
-    expect(await screen.findByText(/Friday's board \(14 Aug/)).toBeInTheDocument()
-    expect(screen.getByText(/Friday's board \(14 Aug/)).toHaveClass('stale-board')
+    withRouter(<Ideas />)
+    expect(await screen.findByText(/From Friday 14 Aug/)).toBeInTheDocument()
+    expect(screen.getByText(/From Friday 14 Aug/)).toHaveClass('stale-board')
   })
 
   it('says nothing about staleness when the board is today’s', async () => {
     const data = mkBoardData([mkRow()])
     data.board!.date = londonToday()
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     expect(screen.queryByText(/the engine publishes on weekday mornings/)).not.toBeInTheDocument()
   })
@@ -925,14 +925,14 @@ describe('Today', () => {
   // store / pre-run morning must say so, never sit on a skeleton forever.
   it('a resolved slice with board:null renders the no-board-yet state, not a skeleton', async () => {
     await db.slices.put({ key: 'board', data: { ...mkBoardData([]), board: null }, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText(NO_BOARD_YET)).toBeInTheDocument()
     expect(document.querySelector('.skeleton')).toBeNull()
   })
 
   it('shows the empty-board sentence when nothing sized today', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText(NO_SIZED_TODAY)).toBeInTheDocument()
   })
 
@@ -942,7 +942,7 @@ describe('Today', () => {
   it('an observation-only day says the routes ran out, not that the gates did', async () => {
     const observation = mkRow({ id: 'o1', sym: 'ASML', watchOnly: true, observation: true })
     await db.slices.put({ key: 'board', data: mkBoardData([observation]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText(NO_SIZED_NO_ROUTE)).toBeInTheDocument()
     expect(screen.queryByText(NO_SIZED_TODAY)).not.toBeInTheDocument()
   })
@@ -950,7 +950,7 @@ describe('Today', () => {
   it('a watch-only day says the same', async () => {
     const watching = mkRow({ id: 'w1', sym: 'AMD', watchOnly: true, horizon: 'week' })
     await db.slices.put({ key: 'board', data: mkBoardData([watching]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText(NO_SIZED_NO_ROUTE)).toBeInTheDocument()
   })
 
@@ -959,7 +959,7 @@ describe('Today', () => {
   it('a near-miss-only day keeps the empty-board sentence', async () => {
     const miss = mkRow({ id: 'n1', sym: 'PLTR', watchOnly: true, nearMiss: true })
     await db.slices.put({ key: 'board', data: mkBoardData([miss]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText(NO_SIZED_TODAY)).toBeInTheDocument()
   })
 
@@ -970,8 +970,8 @@ describe('Today', () => {
       scans: [{ at: 1_755_000_000, window: 'london-open', flags: [{ sym: 'AMD', name: 'Advanced Micro Devices', kind: 'second-chance', price: 171.2, level: 170.5, detail: 'back at the entry', at: 1_755_000_000 }] }],
     }
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    withRouter(<Today />)
-    expect(await screen.findByText(/intraday flags/i)).toBeInTheDocument()
+    withRouter(<Ideas />)
+    expect(await screen.findByText(/this morning’s ideas at today’s prices/i)).toBeInTheDocument()
     expect(screen.getByText('AMD')).toBeInTheDocument()
   })
 
@@ -999,16 +999,16 @@ describe('Today', () => {
       entries: [{ sym: 'AVGO', name: 'Broadcom', date: inThreeDays, daysToPrint: 9, stage: 'trending', entryQuality: null, rs21: null, note: null }],
     }
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByLabelText('Open calls')).toBeInTheDocument()
     expect(screen.getByText('weakening')).toHaveClass('weak')
     expect(screen.getByLabelText('Event radar')).toBeInTheDocument()
-    expect(screen.getByText('reports in 3d')).toBeInTheDocument()
+    expect(screen.getByText('reports in 3 days')).toBeInTheDocument()
   })
 
   it('renders neither section — and does not crash — when the slice carries neither', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     expect(screen.queryByLabelText('Open calls')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Event radar')).not.toBeInTheDocument()
@@ -1023,7 +1023,7 @@ describe('Today', () => {
       { sym: 'GME', mentions7d: 2, mentionsPrior7d: 0, channels: 2, bulls: 2, bears: 0, net: 2, crowded: false, shifted: false },
     ]
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByLabelText('Channel picks')).toBeInTheDocument()
     fireEvent.click(screen.getByText('What the channels are saying'))
     expect(screen.getByRole('link', { name: /^GME\b/ })).toBeInTheDocument()
@@ -1033,7 +1033,7 @@ describe('Today', () => {
 
   it('renders no picks section when the slice predates the field', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeInTheDocument()
     expect(screen.queryByLabelText('Channel picks')).not.toBeInTheDocument()
   })
@@ -1043,7 +1043,7 @@ describe('Today', () => {
     data.board!.worldTape = { tone: 'risk-on', votes: { on: 3, off: 1 }, detail: 'Breadth firm, credit calm' }
     data.board!.newsTone = { score: 0.4, label: 'constructive', hits: 12 }
     await db.slices.put({ key: 'board', data, fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     const line = await screen.findByText(/Breadth firm, credit calm/)
     expect(line).toHaveTextContent(/news tone: constructive/)
     expect(line).toHaveClass('today-tape')
@@ -1051,7 +1051,7 @@ describe('Today', () => {
 
   it('prints no tape line at all when the board blob carries neither reading', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     await screen.findByText('NVDA')
     expect(document.querySelector('.today-tape')).toBeNull()
   })
@@ -1062,16 +1062,28 @@ describe('Today', () => {
       data: mkBoardData([], { date: '2026-08-13', wins: 2, losses: 1, topRegret: { sym: 'PLTR', excessPct: 6.1, gate: 'dead-zone-core' } }),
       fetchedAt: Date.now(),
     })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText(/PLTR/)).toBeInTheDocument()
   })
 })
 
 
-describe('Your daily brief hierarchy', () => {
+describe('an idea the price had already overtaken', () => {
+  it('leaves the ideas and is said to be gone, with the reason', async () => {
+    const gone = { ...mkRow(), id: 'gone', sym: 'IMB.L', name: 'Imperial Brands', watchOnly: true, staleReason: 'Price already past its target when the list was made' }
+    await db.slices.put({ key: 'board', data: mkBoardData([mkRow(), gone]), fetchedAt: Date.now() })
+    withRouter(<Ideas />)
+    const off = await screen.findByLabelText('Taken off the list')
+    expect(off).toHaveTextContent('Imperial Brands was taken off the list. Price already past its target when the list was made.')
+    expect(within(off).getByRole('link')).toHaveAttribute('href', '/app/stock/IMB.L')
+    expect(within(screen.getByLabelText('Published and active calls')).getByText('1 idea')).toBeInTheDocument()
+  })
+})
+
+describe('Ideas hierarchy', () => {
   it('keeps published calls visible while letting readers open secondary intelligence', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     const calls = await screen.findByLabelText('Published and active calls')
     expect(await within(calls).findByText('NVDA')).toBeVisible()
     expect(screen.getByLabelText('Market context')).toHaveTextContent('Awaiting data')
@@ -1084,17 +1096,17 @@ describe('Your daily brief hierarchy', () => {
   })
 })
 
-describe('Mobile daily brief', () => {
+describe('Ideas on a phone', () => {
   const originalWidth = window.innerWidth
   beforeEach(() => { Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 }) })
   afterEach(() => { Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth }) })
 
   it('starts with calls, keeping research and learning out of the first view', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     expect(await screen.findByText('NVDA')).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Your daily brief' })).toBeVisible()
-    expect(screen.getByRole('tabpanel', { name: 'Today' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Ideas on trial' })).toBeVisible()
+    expect(screen.getByRole('tabpanel', { name: 'Ideas' })).toBeVisible()
     expect(screen.queryByRole('region', { name: 'Research lab' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Historical learning' })).toBeNull()
     const context = screen.getByText('Market backdrop').closest('details')!
@@ -1107,7 +1119,7 @@ describe('Mobile daily brief', () => {
 
   it('switches views with touch or keyboard and restores the full desk on resize', async () => {
     await db.slices.put({ key: 'board', data: mkBoardData([mkRow()]), fetchedAt: Date.now() })
-    withRouter(<Today />)
+    withRouter(<Ideas />)
     await screen.findByText('NVDA')
     fireEvent.click(screen.getByRole('tab', { name: 'Research' }))
     expect(screen.getByRole('region', { name: 'Research lab' })).toBeVisible()
@@ -1120,7 +1132,7 @@ describe('Mobile daily brief', () => {
     expect(screen.getByRole('region', { name: 'Historical learning' })).toBeVisible()
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
     fireEvent(window, new Event('resize'))
-    expect(screen.queryByRole('tablist', { name: 'Daily brief views' })).toBeNull()
+    expect(screen.queryByRole('tablist', { name: 'Idea views' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Published and active calls' })).toBeVisible()
     expect(screen.getByRole('region', { name: 'Research lab' })).toBeVisible()
   })

@@ -92,10 +92,10 @@ beforeEach(async () => {
 })
 
 describe('Board', () => {
-  it('has a heading containing "Board"', async () => {
+  it('has a heading that says what the page is', async () => {
     await seedBoard([])
     withRouter(<Board />)
-    expect(await screen.findByRole('heading', { name: /board/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /everything the app looked at/i })).toBeInTheDocument()
   })
 
   it('renders sized rows as CallCards (grade pill + probability) and developing/watch as thin rows (no grade pill)', async () => {
@@ -115,10 +115,10 @@ describe('Board', () => {
     expect(screen.getByText('developing')).toBeInTheDocument()
     // the composite is LABELLED (visibility wave) — a bare number at the end
     // of a row was the one place the reader had to guess what it was
-    expect(screen.getByText('core 54')).toHaveClass('num')
+    expect(screen.getByText('score 54')).toHaveClass('num')
     expect(screen.getByText('AMD')).toBeInTheDocument()
     expect(screen.getByText('watch')).toBeInTheDocument()
-    expect(screen.getByText('core 58')).toHaveClass('num')
+    expect(screen.getByText('score 58')).toHaveClass('num')
     expect(screen.queryByLabelText(/^grade/i)).toHaveTextContent('A') // only the one sized row's grade pill exists
     expect(screen.getAllByLabelText(/^grade/i)).toHaveLength(1)
   })
@@ -200,8 +200,8 @@ describe('Board', () => {
     ])
     withRouter(<Board />)
     await screen.findByText('TSLA')
-    expect(document.getElementById('developing')!.textContent).toMatch(/developing · 1 — building/i)
-    expect(document.getElementById('watch')!.textContent).toMatch(/watch · 1 — short-term/i)
+    expect(document.getElementById('developing')!.textContent).toMatch(/developing · 1, over the next 2 to 4 weeks/i)
+    expect(document.getElementById('watch')!.textContent).toMatch(/watch · 1, over a few days/i)
   })
 
   // …and the anchor cannot depend on the section having rows, or the chip
@@ -211,8 +211,8 @@ describe('Board', () => {
     await seedBoard([mkRow({ id: 's1', sym: 'NVDA', watchOnly: false, grade: 'A' })])
     withRouter(<Board />)
     await screen.findByText('NVDA')
-    expect(document.getElementById('developing')!.textContent).toMatch(/developing · 0 — nothing building today/i)
-    expect(document.getElementById('watch')!.textContent).toMatch(/watch · 0 — nothing on watch today/i)
+    expect(document.getElementById('developing')!.textContent).toMatch(/developing · 0, nothing building today/i)
+    expect(document.getElementById('watch')!.textContent).toMatch(/watch · 0, nothing today/i)
   })
 
   // …and the desk never unmounts this column, so a hash arriving UNDER it has
@@ -221,7 +221,7 @@ describe('Board', () => {
     await seedBoard([])
     await seedFunnel('2026-08-14', mkFunnelData([mkFunnelRow({ key: 'AMD', gate: 'dead-zone-core' })]))
     withRouter(<Board />)
-    await screen.findByText(/the engine said no/i)
+    await screen.findByText(/^turned away/i)
     const details = document.getElementById('refused') as HTMLDetailsElement
     expect(details.open).toBe(false)
 
@@ -234,7 +234,7 @@ describe('Board', () => {
     await seedBoard([])
     await seedFunnel('2026-08-14', mkFunnelData([mkFunnelRow({ key: 'AMD', gate: 'dead-zone-core' })]))
     withRouter(<Board />)
-    await screen.findByText(/the engine said no/i)
+    await screen.findByText(/^turned away/i)
     const details = document.getElementById('refused') as HTMLDetailsElement
     expect(details.open).toBe(false)
   })
@@ -271,11 +271,11 @@ describe('Board', () => {
     const observationLink = screen.getByText('ROKU').closest('a') as HTMLAnchorElement
 
     // (a) each renders its own distinct sentence
-    expect(within(nearMissLink).getByText('Close to qualifying — no trade plan')).toBeInTheDocument()
-    expect(within(observationLink).getByText('no suitable ISA investment — observation only')).toBeInTheDocument()
+    expect(within(nearMissLink).getByText('close to passing')).toBeInTheDocument()
+    expect(within(observationLink).getByText('no suitable ISA investment')).toBeInTheDocument()
     // neither borrows the other's reason
-    expect(within(nearMissLink).queryByText('no suitable ISA investment — observation only')).not.toBeInTheDocument()
-    expect(within(observationLink).queryByText('Close to qualifying — no trade plan')).not.toBeInTheDocument()
+    expect(within(nearMissLink).queryByText('no suitable ISA investment')).not.toBeInTheDocument()
+    expect(within(observationLink).queryByText('close to passing')).not.toBeInTheDocument()
 
     // (b) neither row shows a letter grade pill or any probability text
     expect(within(nearMissLink).queryByLabelText(/^grade/i)).not.toBeInTheDocument()
@@ -393,7 +393,7 @@ describe('the engine said no — grouped, counted, openable', () => {
     await seedBoard([])
     await seedFunnel('2026-08-14', mkFunnelData([mkFunnelRow({ key: 'AMD' })]))
     withRouter(<Board />)
-    await screen.findByText(/the engine said no/i)
+    await screen.findByText(/^turned away/i)
     const details = document.getElementById('refused') as HTMLDetailsElement
     expect(details.open).toBe(false)
     expect(details.querySelector('.board-refused-chev')).not.toBeNull()

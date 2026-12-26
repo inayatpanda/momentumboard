@@ -38,12 +38,13 @@ import { round1, type GateCode } from './types'
 //     done about it: calling gradePrediction with an invented stop, which would
 //     make up a falsifier the engine never published.)
 //
-//  3. BOTH SIDES ARE ALWAYS COUNTED. A refusal on the long side is scored long; a
-//     refusal on the short side is scored short; and a BARE row — a name trimmed
-//     before the composite ever gave it a direction — is scored BOTH ways, since
-//     the gate that dropped it denied the reader whichever side turned out to be
-//     the right one. A bare row that ran +8pp is therefore a long the engine cost
-//     itself AND a short it saved itself, both true at once.
+//  3. ONLY THE SIDE THE ENGINE LEANED TO IS COUNTED. A refusal on the long side is
+//     scored long, one on the short side short. A BARE row — a name trimmed, or
+//     without prices, before the engine gave it a direction — is on NEITHER
+//     ledger. It used to be scored both ways, so one stock on one day was a rise
+//     missed and a fall avoided at once (PATH, 23 November: +22.3 and −22.3), and
+//     the page opened with "2,073 refused, 2,073 saved". No idea was ever intended
+//     there, so nothing was missed and nothing was dodged.
 //
 // HONEST UNDER-COUNT, on the record: `saved` only ever sees names the trace
 // recorded. A gate's saves among names that were never candidates at all are
@@ -151,10 +152,8 @@ export interface MissExample {
    * sign is what tells the two apart in one bounded list. */
   excessPct: number
   gate: GateCode
-  /** True when the row died before a side existed (trimmed/no-candles) and was
-   * evaluated BOTH ways — a bare row past the bar mints one cost AND one mirror
-   * save for the same gate, so 3c must compute sided-only ratios by excluding
-   * these (Task-1 review, Important 2). */
+  /** Old records only: the row died before a side existed and was scored BOTH
+   * ways, one cost and one mirror save. No longer written; see withoutMirrors. */
   bare?: boolean
   /** THE TAG (spec §4.1: "tagged `wildcard` so its record stays separable"). Set
    * on the examples inside `causal` and nowhere else, so a human reading a gate's
@@ -237,8 +236,11 @@ export interface MissDay {
    * mature. All three mean the same thing to a reader of this ledger — "we do not
    * know" — and none of them may be allowed to read as "nothing happened". */
   unchecked: number
-  /** Cost events booked (a bare row can contribute at most one). */
+  /** Cost events booked. */
   misses: number
+  /** Written since rows without a side stopped being counted. A day without it
+   * holds some of the old mirror pairs in `misses`, and they cannot be told apart. */
+  sided?: true
 }
 
 /** `gates` is SPARSE — a code appears once it has something to say. Reading it as
@@ -250,13 +252,26 @@ export interface MissLedger {
 
 export const emptyMissLedger = (): MissLedger => ({ gates: {}, days: {} })
 
+/** Take the old mirror pairs out of one gate's record. A gate that only ever saw
+ * names without a side (trimmed, no-candles) holds the same outcomes twice, once
+ * in each column with the sign turned round, so the two columns match exactly and
+ * none of it is an outcome. A gate with sided rows never matches like that. */
+function withoutMirrors(g: MissGateStat): MissGateStat {
+  const examples = Array.isArray(g.examples) ? g.examples : []
+  if (!(g.cost > 0) || g.cost !== g.saved || g.costExcessSum !== -g.savedExcessSum || g.sidedCost || g.sidedSaved || examples.some(e => e && !e.bare)) return g
+  return { ...g, cost: 0, costExcessSum: 0, saved: 0, savedExcessSum: 0, examples: [] }
+}
+
 /** Fail-soft read of the stored blob: anything that is not the shape becomes an
- * empty ledger rather than an exception inside the grading pass. */
+ * empty ledger rather than an exception inside the grading pass. Every reader,
+ * and the grading pass itself, comes through here, so the old mirror pairs are
+ * gone from the page at once and from the stored record at its next write. */
 export function normaliseMissLedger(raw: unknown): MissLedger {
   const l = (raw ?? null) as Partial<MissLedger> | null
   const obj = (x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? x : null)
+  const gates = (obj(l?.gates) as MissLedger['gates']) ?? {}
   return {
-    gates: (obj(l?.gates) as MissLedger['gates']) ?? {},
+    gates: Object.fromEntries(Object.entries(gates).map(([k, g]) => [k, g && typeof g === 'object' ? withoutMirrors(g) : g])) as MissLedger['gates'],
     days: (obj(l?.days) as MissLedger['days']) ?? {},
   }
 }
@@ -295,7 +310,7 @@ export interface MissCandidate {
   /** The trace's own row key — `SYM:side`, or a bare `SYM`. */
   key: string
   sym: string
-  /** null for a bare row: scored BOTH ways (see the header). */
+  /** null for a bare row, which is on neither ledger (see the header). */
   side: 'long' | 'short' | null
   gate: GateCode
   /** |core| — the row's OWN stored conviction where it has one (the 3a rider),
@@ -551,6 +566,10 @@ export function missLedgerSummary(raw: unknown, topN = 3): MissLedgerSummary | n
   const sum = (pick: (d: MissDay) => number) => days.reduce((s, d) => s + (Number.isFinite(pick(d)) ? pick(d) : 0), 0)
   const checked = sum(d => d.checked)
   const unchecked = sum(d => d.unchecked)
+  // The older days counted one miss for every mirror pair. Until they age out, the
+  // gates' own total (cleaned above) is the ceiling: no window can hold more.
+  const booked = sum(d => d.misses)
+  const misses = days.every(d => d.sided) ? booked : Math.min(booked, gates.reduce((s, [, g]) => s + (g.cost ?? 0), 0))
   const topGates = gates
     .map(([gate, g]) => ({
       gate,
@@ -575,7 +594,7 @@ export function missLedgerSummary(raw: unknown, topN = 3): MissLedgerSummary | n
     days: days.length,
     checked,
     unchecked,
-    misses: sum(d => d.misses),
+    misses,
     topGates,
     note: `${unchecked} of ${checked + unchecked} refusals went unpriced — an unmeasured gate is not a costless one; excesses are stopless upper bounds.`,
   }
@@ -601,6 +620,7 @@ export async function accrueMissDay(ledger: MissLedger, trace: FunnelTrace, spy:
   let unchecked = 0
   let misses = 0
   for (const cand of missCandidates(trace)) {
+    if (!cand.side) continue // no side was ever intended: nothing missed, nothing dodged
     const free = io.isFree(cand.sym)
     if (!free && fetches >= budget) {
       unchecked++
@@ -622,11 +642,9 @@ export async function accrueMissDay(ledger: MissLedger, trace: FunnelTrace, spy:
       continue
     }
     checked++
-    for (const side of cand.side ? ([cand.side] as const) : (['long', 'short'] as const)) {
-      if (accrueMissEvent(ledger, { date: trace.date, sym: cand.sym, side, excessPct: ex[side], gate: cand.gate, ...(cand.side ? {} : { bare: true }) }) === 'cost') misses++
-    }
+    if (accrueMissEvent(ledger, { date: trace.date, sym: cand.sym, side: cand.side, excessPct: ex[cand.side], gate: cand.gate }) === 'cost') misses++
   }
-  return recordMissDay(ledger, trace.date, { checked, unchecked, misses })
+  return recordMissDay(ledger, trace.date, { checked, unchecked, misses, sided: true })
 }
 
 /** THE REGRET SURFACE'S READ (PWA rebuild): missLedgerSummary's exact maths and

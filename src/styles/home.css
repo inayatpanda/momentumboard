@@ -1,0 +1,61 @@
+/* TODAY. The skyline runs edge to edge and its water becomes the page. */
+.v2 .home { position: relative; }
+.v2 .home-sky { position: relative; margin: -16px -16px 0; }
+.v2 .home-head { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 20px; right: 20px; pointer-events: none; }
+.v2 .home-head h1 { font-size: min(33px, 7.9vw); white-space: nowrap; margin: 0; }
+.v2 .home-head p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.35; max-width: 34ch; color: var(--text); }
+.v2 .home-head .session-line { margin: 5px 0 0; font-size: 14px; color: var(--text); opacity: 0.86; }
+.v2 .home-spans { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; gap: 6px; }
+.v2 .home-spans button, .v2 .home-add { min-height: 42px; padding: 0 13px; border: 0; border-radius: 12px; font: inherit; font-size: 14.5px; font-weight: 640; cursor: pointer; background: #04203499; color: #fff; }
+.v2 .home-spans button[aria-pressed='true'] { background: #fff; color: #0a2a3c; }
+[data-theme='light'] .v2 .home-spans button, [data-theme='light'] .v2 .home-add { background: #ffffffa8; color: #12303c; }
+[data-theme='light'] .v2 .home-spans button[aria-pressed='true'] { background: #12303c; color: #fff; }
+.v2 .home-add { margin-left: auto; display: inline-flex; align-items: center; text-decoration: none; }
+.v2 .home-grid { display: grid; gap: 38px; padding: 26px 4px 8px; }
+.v2 .home-part { min-width: 0; }
+.v2 .home-part > h2 { font-size: 24px; margin: 0 0 10px; }
+.v2 .home-part > p { margin: 0 0 10px; }
+.v2 .home-quiet { color: var(--text-dim); }
+.v2 .home-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--border); }
+.v2 .home-list a { display: grid; gap: 1px; padding: 12px 0; border-top: 1px solid var(--border); color: inherit; text-decoration: none; }
+.v2 .home-list strong { font-size: 17px; font-weight: 680; }
+.v2 .home-list span, .v2 .home-report-link span { color: var(--text-dim); font-size: 15px; line-height: 1.4; }
+.v2 .home-list a:hover strong, .v2 .home-report-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.v2 .home-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: var(--accent); font-weight: 650; text-decoration: none; }
+.v2 .home-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.v2 .home-report-link { display: grid; gap: 6px; color: inherit; text-decoration: none; }
+.v2 .home-report-link strong { font: 600 21px/1.2 Fraunces, Georgia, serif; }
+.v2 .home-foot { margin: 26px 4px 0; font-size: 14px; color: var(--text-dim); max-width: 75ch; }
+.v2 .home .th-strip > .sec-label, .v2 .home .er-strip > .sec-label { display: none; }
+.v2 .home .th-list, .v2 .home .er-list { background: none; border: 0; border-radius: 0; padding: 0; }
+.v2 .home .er-strip { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+.market-line { display: block; width: 100%; height: auto; margin: 6px 0 14px; overflow: visible; }
+.market-line path { fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linejoin: round; }
+.market-line circle { fill: var(--accent); }
+.market-line text { font: 680 14px Archivo, sans-serif; fill: var(--text); }
+.market-line .dim { font-weight: 450; fill: var(--text-dim); }
+
+.mlight { font-size: 15px; }
+.mlight p { margin: 0; line-height: 1.45; }
+.mlight-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 8px; vertical-align: -1.5px; background: var(--long); }
+.mlight-dot.amber { background: var(--warn); }
+.mlight-dot.red { background: var(--short); }
+.mlight dl { display: flex; gap: 28px; margin: 12px 0 0; }
+.mlight dt { font-size: 14px; color: var(--text-dim); }
+.mlight dd { margin: 1px 0 0; font-weight: 650; }
+.mlight dd::first-letter { text-transform: uppercase; }
+
+@media (min-width: 900px) {
+  .v2 .home-head { left: 28px; right: 28px; top: 22px; }
+  .v2 .home-head h1 { font-size: 42px; }
+  .v2 .home-head p { max-width: none; }
+  .v2 .home-spans { left: 28px; right: 28px; bottom: 18px; }
+  .v2 .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 56px; padding: 34px 4px 8px; }
+}
+@media (min-width: 1024px) { .v2 .home-sky { margin: -20px -24px 0; } }
+@media (min-width: 1320px) {
+  .v2 .home-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 46px 52px; }
+  .v2 .home-part { grid-column: span 4; }
+  .v2 .home-report, .v2 .home-news { grid-column: span 6; }
+}

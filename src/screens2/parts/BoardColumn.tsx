@@ -31,7 +31,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useSlice } from '../../lib/useSlice'
-import { getBoardSlice, getFunnel } from '../../lib/apiViews'
+import { getBoardSlice, getFunnel, getTrial } from '../../lib/apiViews'
 import type { JourneyFunnelRow } from '../../lib/apiViews'
 import type { EnginePrediction } from '../../lib/api'
 import type { GateCode } from '../../../shared/engine/types'
@@ -50,7 +50,7 @@ function BoardThinRow({ p, note, conviction }: { p: EnginePrediction; note: stri
     <Link href={`/stock/${p.sym}`} className="board-row board-row-thin pressable">
       <span className="board-row-main">
         <b>{p.sym}</b>
-        <span className={`pill ${p.side}`}>{p.side === 'long' ? 'Long' : 'Short'}</span>
+        <span className={`pill ${p.side}`}>{p.side === 'long' ? 'Rise' : 'Fall'}</span>
         {/* which partition measured this row (crypto-v2 wave, finding 7) — a
             label, never a grade: the row-kind law is untouched by it */}
         <CohortPill cohort={p.cohort} />
@@ -61,7 +61,7 @@ function BoardThinRow({ p, note, conviction }: { p: EnginePrediction; note: stri
           noun — RefusalRow has always printed "core 10.0" for the very same
           quantity, so the board was the one surface where the reader had to
           guess. */}
-      {conviction != null && <span className="num board-row-core">core {Math.round(conviction)}</span>}
+      {conviction != null && <span className="num board-row-core">score {Math.round(conviction)}</span>}
     </Link>
   )
 }
@@ -148,12 +148,12 @@ function RefusedSection({ date, hash }: { date: string; hash: string }) {
         <span className="board-refused-chev" aria-hidden="true">
           ›
         </span>
-        The engine said no{data && !data.missing ? ` · ${refusals.length}` : ''}
+        Turned away{data && !data.missing ? ` · ${refusals.length}` : ''}
       </summary>
       {data?.missing ? (
         <p className="cc-reason">No refusals recorded for {date}.</p>
       ) : refusals.length === 0 ? (
-        data ? <p className="cc-reason">Nothing refused — every candidate cleared its gates today.</p> : null
+        data ? <p className="cc-reason">Nothing was turned away today.</p> : null
       ) : (
         <>
           {painted.map(g => (
@@ -179,6 +179,7 @@ function RefusedSection({ date, hash }: { date: string; hash: string }) {
 
 export default function BoardColumn() {
   const { data } = useSlice('board', getBoardSlice)
+  const { data: trial } = useSlice('trial', getTrial)
   const hash = useLocationHash()
   const blob = data?.board ?? null
   const rows = blob?.board ?? []
@@ -211,12 +212,12 @@ export default function BoardColumn() {
         </>
       ) : (
         <>
-          {rows.length === 0 && <p className="cc-reason">No edge today — every candidate failed the gates.</p>}
+          {rows.length === 0 && <p className="cc-reason">No idea passed the checks today.</p>}
 
           {sized.length > 0 && (
             <div className="today-cards">
               {sized.map(row => (
-                <CallCard key={row.id} row={row} />
+                <CallCard key={row.id} row={row} trial={trial} />
               ))}
             </div>
           )}
@@ -230,28 +231,28 @@ export default function BoardColumn() {
               anchor is a dead link. */}
           <p className="sec-label" id="developing">
             Developing · <span className="num">{developing.length}</span>
-            {developing.length === 0 ? ' — nothing building today' : ' — building over 2–4 weeks'}
+            {developing.length === 0 ? ', nothing building today' : ', over the next 2 to 4 weeks'}
           </p>
           {developing.map(p => (
-            <BoardThinRow key={p.id} p={p} note="developing" conviction={Math.abs(p.composite)} />
+            <BoardThinRow key={p.id} p={p} note={p.staleReason ?? 'developing'} conviction={Math.abs(p.composite)} />
           ))}
 
           <p className="sec-label" id="watch">
             Watch · <span className="num">{watch.length}</span>
-            {watch.length === 0 ? ' — nothing on watch today' : ' — short-term observations'}
+            {watch.length === 0 ? ', nothing today' : ', over a few days'}
           </p>
           {watch.map(p => (
-            <BoardThinRow key={p.id} p={p} note="watch" conviction={Math.abs(p.composite)} />
+            <BoardThinRow key={p.id} p={p} note={p.staleReason ?? 'watch'} conviction={Math.abs(p.composite)} />
           ))}
 
-          {observations.length > 0 && <p className="sec-label">Observations — no ISA route</p>}
+          {observations.length > 0 && <p className="sec-label">Watched only: cannot be held in an ISA</p>}
           {observations.map(p => (
-            <BoardThinRow key={p.id} p={p} note="no suitable ISA investment — observation only" />
+            <BoardThinRow key={p.id} p={p} note="no suitable ISA investment" />
           ))}
 
           {nearMisses.length > 0 && <p className="sec-label">Nearest misses</p>}
           {nearMisses.map(p => (
-            <BoardThinRow key={p.id} p={p} note="Close to qualifying — no trade plan" />
+            <BoardThinRow key={p.id} p={p} note="close to passing" />
           ))}
         </>
       )}

@@ -83,9 +83,20 @@ describe('MarkdownLite — the deterministic renderer', () => {
       ])
     })
 
-    it('leaves an unpaired ** literal rather than swallowing the rest', () => {
-      expect(inlineParts('a **dangling')).toEqual([{ bold: false, text: 'a **dangling' }])
+    it('drops an unpaired ** and keeps every word after it', () => {
+      expect(inlineParts('a **dangling')).toEqual([{ bold: false, text: 'a dangling' }])
     })
+  })
+
+  it('sets a table, a heading and a keycap number instead of printing their marks', async () => {
+    await seed('research:events', [mkEvent('**2. INFORMED MAGNITUDE GUESS**\n| Horizon | Odds\\* |\n|---|---|\n| 5 sessions | **50%** |\n\n2️⃣ Gas fell.')])
+    withRouter()
+    const table = await screen.findByRole('table')
+    expect(within(table).getAllByRole('columnheader').map(h => h.textContent)).toEqual(['Horizon', 'Odds*'])
+    expect(within(table).getAllByRole('row')).toHaveLength(2)
+    expect(screen.getByRole('heading', { name: 'Informed magnitude guess' })).toBeInTheDocument()
+    expect(screen.getByText('Gas fell.')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/\|---|\*\*|\\\*/)
   })
 
   it('renders bold as <strong> and escapes anything that looks like HTML', async () => {
@@ -96,6 +107,13 @@ describe('MarkdownLite — the deterministic renderer', () => {
     // the tag arrived as TEXT, never as an element
     expect(events.querySelector('img')).toBeNull()
     expect(events.textContent).toContain('<img src=x onerror=alert(1)>')
+  })
+
+  it('lists the news reports a write-up rests on, each as a link', async () => {
+    await seed('research:events', [{ ...(mkEvent('**What was measured:** Oil fell.') as object), verified: true, cause: 'Supply rose.', sources: [{ title: 'Oil falls as supply rises', source: 'Reuters', url: 'https://example.com/oil', at: 1 }] }])
+    withRouter()
+    const used = await screen.findByLabelText('News reports used')
+    expect(within(used).getByRole('link', { name: 'Oil falls as supply rises' })).toHaveAttribute('href', 'https://example.com/oil')
   })
 
   it('renders one line per numbered step instead of one collapsed paragraph', async () => {
@@ -146,6 +164,13 @@ describe('Research2 — the AI summary card', () => {
     withRouter()
     const card = await screen.findByLabelText('AI summary')
     expect(await within(card).findByText(/AI summary · 2h ago/)).toBeInTheDocument()
+  })
+
+  it('says who wrote it: the figures alone, or a model', async () => {
+    await seed('research:aiRead', { text: 'The market rose.', provider: 'code', at: Math.floor(Date.now() / 1000), date: '2026-12-24' })
+    withRouter()
+    const card = await screen.findByLabelText('AI summary')
+    expect(await within(card).findByText(/For Thu, 24 Dec\. Written from the app’s own figures, without AI\./)).toBeInTheDocument()
   })
 
   it('carries no stamp when there is no read to date', async () => {

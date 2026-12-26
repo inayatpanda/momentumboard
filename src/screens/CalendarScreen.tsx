@@ -87,7 +87,8 @@ export function CalendarScreen({ onOpenSettings }: { onOpenSettings: () => void 
         <span className="brand">Calendar</span>
         <button className="gear" onClick={onOpenSettings} aria-label="Settings"><IconGear /></button>
       </header>
-      <div className="content">
+      <div className="content cal-split">
+        <div className="cal-month">
         <div className="cal-head">
           <button className="mini-btn ghost" onClick={() => shiftMonth(-1)} aria-label="Previous month">‹</button>
           <strong>{monthLabel(month)}</strong>
@@ -128,7 +129,9 @@ export function CalendarScreen({ onOpenSettings }: { onOpenSettings: () => void 
           ))}
         </p>
 
-        <h3 className="section-title" style={{ marginTop: 18 }}>
+        </div>
+        <div className="cal-daybook">
+        <h3 className="section-title cal-daytitle">
           {new Date(selected).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
           {ledger?.regime && <span className={`badge ${ledger.regime === 'green' ? 'good' : ledger.regime === 'red' ? 'bad' : 'warn'}`} style={{ marginLeft: 8 }}>{ledger.regime}</span>}
         </h3>
@@ -147,21 +150,21 @@ export function CalendarScreen({ onOpenSettings }: { onOpenSettings: () => void 
             {ledger.hasReport && (
               <a className="link-card" href={apiUrl(`/report?date=${selected}`)} target="_blank" rel="noreferrer">
                 <IconNews /> The Street Signal — {new Date(selected).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} edition
-                <span>The full paper as published that morning.</span>
+                <span>The full report, as it was that morning.</span>
               </a>
             )}
 
             {ledger.picks.length > 0 && (
               <section className="digest-section">
-                <h3 className="section-title">Picks made this day</h3>
+                <h3 className="section-title">Ideas that day</h3>
                 {ledger.picks.map(p => (
                   <div key={p.ticker + p.side} className="perf-row">
                     <span>
                       {p.strength === 'strong' && <IconTarget size={11} />} {p.ticker}
-                      <span className={`badge ${p.side === 'long' ? 'good' : 'bad'}`} style={{ marginLeft: 6 }}>{p.side}</span>
+                      <span className={`badge ${p.side === 'long' ? 'good' : 'bad'}`} style={{ marginLeft: 6 }}>{p.side === 'long' ? 'rise' : 'fall'}</span>
                     </span>
                     <span className="cal-meta">
-                      {p.conviction ? `grade ${p.conviction}` : ''}{p.priceAtPick != null ? ` · at ${p.priceAtPick}` : ''}
+                      {p.conviction ? (/^[A-D]$/.test(String(p.conviction)) ? `Grade ${p.conviction}` : String(p.conviction)) : ''}{p.priceAtPick != null ? ` · at ${p.priceAtPick}` : ''}
                     </span>
                   </div>
                 ))}
@@ -220,7 +223,7 @@ export function CalendarScreen({ onOpenSettings }: { onOpenSettings: () => void 
 
             {ledger.videos.length > 0 && (
               <section className="digest-section">
-                <h3 className="section-title">AI-watched that day</h3>
+                <h3 className="section-title">Videos read that day</h3>
                 <ul className="news-rows">
                   {ledger.videos.map(v => (
                     <li key={v.url}>
@@ -242,7 +245,7 @@ export function CalendarScreen({ onOpenSettings }: { onOpenSettings: () => void 
             )}
           </>
         )}
-        <footer className="foot">Every day's paper, picks, alerts and notes in one ledger.</footer>
+        </div>
       </div>
     </>
   )

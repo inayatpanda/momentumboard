@@ -1,5 +1,7 @@
 import type { Context } from '@netlify/functions'
 import { appStore as blobAppStore, type AppStore } from './lib/storeProvider'
+import { cleanSavedHtml } from './lib/plainText'
+import { projectDossiers } from './lib/eventDossier'
 import { CANONICAL_SITE } from './lib/site'
 import { scopedToken } from './lib/auth'
 
@@ -90,7 +92,7 @@ export async function routeExport(
   const editions: { date: string; at: number; html: string }[] = []
   for (const date of index) {
     const rep = await store.read<StoredReport>(`report:${date}`)
-    if (rep && rep.at > since) editions.push({ date, at: rep.at, html: rep.html })
+    if (rep && rep.at > since) editions.push({ date, at: rep.at, html: cleanSavedHtml(rep.html) })
   }
 
   const allPicks = (await store.read<PickDay[]>('report-picks')) ?? []
@@ -100,8 +102,8 @@ export async function routeExport(
   // day exportable for the rest of its date; days before that are genuinely old.
   const picks = allPicks.filter(p => (p.at ?? Date.parse(`${p.date}T23:59:59Z`) / 1000) > since)
 
-  const allEvents = (await store.read<{ at: number }[]>('event-dossiers')) ?? []
-  const events = allEvents.filter(e => e.at > since)
+  // the checked text only — see lib/eventDossier.ts for what older write-ups lose
+  const events = projectDossiers(await store.read<unknown[]>('event-dossiers')).filter(e => e.at > since)
 
   // Trading data — the owner's own irreplaceable records, for the private mirror.
   // Trades ride the journal-backup blob's `at` watermark (rewritten on every

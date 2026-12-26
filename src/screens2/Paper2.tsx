@@ -18,7 +18,7 @@ const EDITIONS: { key: PaperEdition; label: string; note: string }[] = [
 export default function Paper2() {
   const [openDate, setOpenDate] = useState<string | null>(null)
   const [archiveOpen, setArchiveOpen] = useState(false)
-  const [edition, setEdition] = useState<PaperEdition>('morning')
+  const [edition, setEdition] = useState<PaperEdition>(() => { const e = new URLSearchParams(window.location.search).get('edition'); return e === 'premarket' || e === 'evening' ? e : 'morning' })
   return (
     <div className="paper2">
       <h1>Daily report</h1>

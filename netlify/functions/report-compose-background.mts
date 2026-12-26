@@ -7,7 +7,12 @@ import { missLedgerSummary, MISS_LEDGER_KEY } from '../../shared/engine/missLedg
 import { gateAnnouncement, GATE_STATE_KEY } from '../../shared/engine/gateState'
 import { WILDCARD_LABEL, WILDCARD_WARNING } from '../../shared/engine/voice'
 import { cachedQuote, cachedCandles, cachedCompanyName } from './lib/marketCache'
-import { regimeFromCandles } from '../../shared/setups'
+import { currentLight } from './lib/marketLight'
+import { dropDayCount, ideasLine, readTrialRecord } from './lib/trialRecord'
+import { isTradingDay } from '../../shared/marketSessions'
+import { completedSession } from '../../shared/rvol'
+import { plainDeep } from './lib/plainText'
+import { projectDossiers } from './lib/eventDossier'
 import { earningsCalendarRows } from './lib/nasdaqEarnings'
 import { coversWeek, indexLevelLine, isWeekAheadDay, londonISO, weekAheadDates, weekAheadDays, weekAheadEarnings, weekAheadEventLines, weekAheadEvents, weekAheadFacts } from './lib/weekAhead'
 import type { AppConfig } from '../../shared/config'
@@ -71,6 +76,7 @@ export function journalistBoardRows(board: readonly Prediction[]) {
     watchOnly: p.watchOnly, // an observation, not a trade — may never become an idea
     nearMiss: p.nearMiss, // a row that cleared no gate — the journalist must not write it up
     observation: p.observation, // cleared every gate, no ISA route — analysis, never a trade to take
+    staleReason: p.staleReason, // its price had already gone when the list was made — never an idea
     // …and the EXPERIMENT's tag, slimmed to the gate under test. It is here for
     // the SECOND hop: boardExportRows reads this projection, so the emailed paper
     // and the print edition can only chip the 🃏 row if the flag survives the
@@ -84,6 +90,13 @@ export function journalistBoardRows(board: readonly Prediction[]) {
     factorDetails: Object.fromEntries(Object.entries(p.factors).filter(([, f]) => f.score != null).map(([k, f]) => [k, `${f.score} — ${f.detail}`])),
   }))
 }
+
+/** What earlier editions said, without the old running day count: the writer
+ * reads this every morning and would only copy it forward again. */
+const previousEditions = (history: unknown): unknown =>
+  Array.isArray(history)
+    ? history.map(h => (h && typeof h === 'object' ? Object.fromEntries(Object.entries(h).map(([k, v]) => [k, typeof v === 'string' ? dropDayCount(v) : v])) : h))
+    : history
 
 export default async (req: Request) => {
   const auth = await authenticate(req.headers, { APP_TOKEN: process.env.APP_TOKEN }, blobAppStore)
@@ -99,7 +112,7 @@ export default async (req: Request) => {
     const symbols = cfg.watchlist.map(w => w.symbol).slice(0, 20)
 
     const [spy, qqq] = await Promise.all([cachedCandles('SPY'), cachedCandles('QQQ')])
-    const regime = spy && qqq ? regimeFromCandles(spy, qqq) : 'unknown'
+    const regime = await currentLight(blobAppStore, spy, qqq, nowSec, { forTodaysPaper: true })
 
     // watchlist + benchmarks + the liquid sector ETFs, so ideas can carry REAL levels
     const priceSymbols = [...new Set([...symbols, 'SPY', 'QQQ', 'BTC-USD', 'ETH-USD', 'XLK', 'XLY', 'XLC', 'XLE', 'XLF', 'XLV'])]
@@ -147,7 +160,7 @@ export default async (req: Request) => {
         // Sunday's week-ahead table needs every day of the coming one
         return parseEconFeed((await res.json()) as never)
       }),
-      grab(async () => ((await blobAppStore.read<unknown[]>('event-dossiers')) ?? []).slice(-2)),
+      grab(async () => projectDossiers(await blobAppStore.read<unknown[]>('event-dossiers')).slice(-2)),
       grab(async () => {
         const { computePersistence } = await import('./lib/picks')
         const history = ((await blobAppStore.read<unknown[]>('report-picks')) ?? []) as Parameters<typeof computePersistence>[0]
@@ -433,7 +446,7 @@ export default async (req: Request) => {
         watchlistQuotes: quotes,
         sectorRotation: sectors,
         channelConsensus: consensus,
-        previousEditions: await blobAppStore.read('composed-history'),
+        previousEditions: previousEditions(await blobAppStore.read('composed-history')),
         ownScorecard: pickStats,
         candidateReads,
         rotationLeaders: rotationTables.map(t => ({ sector: t.sector, etf: t.etf, rows: t.rows.map(r => ({ sym: r.sym, price: r.price, wkPct: r.wkPct == null ? null : Math.round(r.wkPct * 10) / 10 })) })),
@@ -688,7 +701,23 @@ export default async (req: Request) => {
     // Both rewrite passes above hand prose back to a model, so these run last:
     // whatever the writers and the sub-editors did, the paper that gets built
     // cannot name a company the register disagrees with, cannot put an event on
-    // a weekday its own table denies, and cannot fill an empty short desk.
+    // a weekday its own table denies, and cannot fill an empty short desk — and
+    // no field carries a formatting code into the page, the PDF or tomorrow's memory.
+    composed = plainDeep(composed)
+    // the light in the paper's header is the engine's, never the writer's opinion of it
+    if (regime !== 'unknown') composed.regime = regime
+    // …and how many ideas there are, and how they have done, are the desk's own words
+    for (const field of ['headline', 'standfirst', 'lead', 'tape', 'shortDesk', 'smallCap', 'rotation', 'crypto', 'channels', 'readersNotes', 'editorial', 'signalWhy', 'weekAhead', 'honestClose'] as const) {
+      const cur = composed[field]
+      if (cur) (composed as unknown as Record<string, unknown>)[field] = dropDayCount(cur) || (field === 'signalWhy' ? undefined : cur)
+    }
+    composed.trialNote = await grab(async () => {
+      const [list, record] = await Promise.all([
+        blobAppStore.read<{ date: string; board: Prediction[] }>('engine-board'),
+        readTrialRecord(blobAppStore, async () => spy, nowSec).catch(() => null),
+      ])
+      return ideasLine(list, dateISO, isTradingDay('US', dateISO) ? dateISO : completedSession('US', nowSec), !!composed!.signal, record)
+    }) ?? undefined
     if (plan.fixed.shortDesk) composed.shortDesk = plan.fixed.shortDesk // survives the single-shot fallback too
     if (composed.tape) {
       const { text, fixes } = correctTapeWeekdays(composed.tape, tapeEvents)
@@ -837,8 +866,8 @@ export default async (req: Request) => {
       rotationGist: composed.rotation.slice(0, 300),
       smallCapGist: (composed.smallCap ?? '').slice(0, 200),
       // what The Signal said — a call, or the gist of the no-signal reasoning —
-      // so tomorrow's writer can vary it and count the streak instead of
-      // re-deriving the same apology from scratch
+      // so tomorrow's writer can vary it instead of re-deriving the same
+      // explanation from scratch
       signalGist: composed.signal ? `called ${composed.signal.ticker} (${composed.signal.conviction})` : (composed.signalWhy ?? '').slice(0, 220),
     }
     // The edition's levels in NUMERIC form, for the read-time status strip. The

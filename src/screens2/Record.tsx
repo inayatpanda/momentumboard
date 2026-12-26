@@ -23,7 +23,7 @@ import { DataStatus } from './parts/DataStatus'
 //     number the reader had no reason to think was narrow.
 
 import { useSlice } from '../lib/useSlice'
-import { getLearning, getLedgerDays, getPaperBook } from '../lib/apiViews'
+import { getLearning, getLedgerDays, getPaperBook, getTrial } from '../lib/apiViews'
 import type { LearningSlice, LedgerDay } from '../lib/apiViews'
 import type { EngineData } from '../lib/api'
 import { CalibrationPlot } from '../components/CalibrationPlot'
@@ -36,8 +36,11 @@ import { LedgerDayCards } from './parts/LedgerDayCards'
 import { Regrets } from './parts/Regrets'
 import { WILDCARD_LABEL, WILDCARD_WARNING } from '../../shared/engine/voice'
 import { PaperBookPanel } from './parts/PaperBookPanel'
+import { TrialPanel } from './parts/TrialPanel'
 
 const LEDGER_DAYS = 30
+/** Below this many marked ideas an average says nothing, so none is printed. */
+const ENOUGH = 30
 
 const pct = (hits: number, n: number) => (n ? `${Math.round((hits / n) * 100)}%` : '—')
 const fmtExcess = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`
@@ -92,7 +95,7 @@ function ScorecardTiles({ scorecard }: { scorecard: Scorecard | null }) {
           purpose — so an unqualified "Scorecard" reads as the whole record when
           it is one partition of it. The cohort's own panel sits below. */}
       <p className="sec-label">
-        Stocks compared with the US market (SPY) · <span className="num">{scorecard.totalGraded}</span> graded
+        Stocks by grade, against the US market · <span className="num">{scorecard.totalGraded}</span> marked
       </p>
       <GradeTable scorecard={scorecard} />
     </section>
@@ -116,10 +119,10 @@ function GradeTable({ scorecard }: { scorecard: Scorecard }) {
       <table className="rec-grade-table" aria-label="Per-grade record">
         <thead>
           <tr>
-            <th>Tier</th>
-            <th>Results</th>
-            <th>Passed test</th>
-            <th>Avg difference</th>
+            <th>Group</th>
+            <th>Marked</th>
+            <th>Came good</th>
+            <th>Against the market</th>
           </tr>
         </thead>
         <tbody>
@@ -127,8 +130,10 @@ function GradeTable({ scorecard }: { scorecard: Scorecard }) {
             <tr key={key}>
               <td>{tileLabel(key)}</td>
               <td className="num">{s.n}</td>
-              <td className="num">{pct(s.hits, s.n)}</td>
-              <td className="num">{fmtExcess(s.sumExcess / s.n)}</td>
+              {s.n < ENOUGH ? <td colSpan={2} className="rec-grade-few">Too few to judge</td> : <>
+                <td className="num">{pct(s.hits, s.n)}</td>
+                <td className="num">{fmtExcess(s.sumExcess / s.n)}</td>
+              </>}
             </tr>
           ))}
         </tbody>
@@ -145,11 +150,11 @@ function ExtremesSection({ best, worst }: { best: LedgerExtreme | null; worst: L
   if (!best && !worst) return null
   const card = (kind: 'best' | 'worst', row: LedgerExtreme) => (
     <div className={`card rec-extreme rec-extreme-${kind}`}>
-      <span className="rec-tile-label">{kind === 'best' ? 'Best of the window' : 'Worst of the window'}</span>
+      <span className="rec-tile-label">{kind === 'best' ? 'Best in 30 days' : 'Worst in 30 days'}</span>
       <span className="rec-extreme-sym"><StockIdentity symbol={row.sym} /></span>
       <span className={`num rec-extreme-pp ${row.excessPct >= 0 ? 'up' : 'down'}`}>
         {row.excessPct >= 0 ? '+' : '−'}
-        {Math.abs(row.excessPct).toFixed(1)}pp
+        {Math.abs(row.excessPct).toFixed(1)} points against the market
       </span>
       <span className="num rec-tile-sub">{longDate(row.date)}</span>
       {kind === 'worst' && row.postMortem && <p className="rec-ledger-pm">{row.postMortem}</p>}
@@ -303,12 +308,15 @@ export default function Record() {
   // rule, now enforced by there being nothing to widen).
   const { data: ledger, error: ledgerError, refresh: ledgerRefresh, refreshing: ledgerRefreshing } = useSlice<{ days: LedgerDay[] }>(`ledger:${LEDGER_DAYS}`, () => getLedgerDays(LEDGER_DAYS))
   const { data: paperBook, error: paperBookError, refresh: paperBookRefresh, refreshing: paperBookRefreshing } = useSlice('paper-book', getPaperBook)
+  const trial = useSlice('trial', getTrial)
   const days = ledger?.days ?? []
   const series = cumulativeExcessSeries(days)
   const { best, worst } = bestAndWorst(days)
   return (
     <div className="rec2">
-      <h1>Results</h1><p className="cc-reason">How our published predictions performed. For longer tests of different strategies, open <Link href="/today?view=strategies">Compare strategies with the market</Link>.</p>
+      <h1>Results</h1><p className="cc-reason">Every idea is marked against the US market about a month later. For longer tests of whole strategies, open <Link href="/ideas?view=strategies">Compare strategies with the market</Link>.</p>
+      <TrialPanel full ordinary={learning?.calibration?.referenceBase} trial={trial.data} error={trial.error} refresh={trial.refresh} refreshing={trial.refreshing} />
+      <div className="rec-halves"><div>
       {learning == null ? (
         <DataStatus label="Results" error={learningError} refresh={learningRefresh} refreshing={learningRefreshing} />
       ) : (
@@ -324,8 +332,10 @@ export default function Record() {
           the tiles say what each tier did, this says what the whole book did,
           and the plot says whether the probabilities behind it were honest */}
       {ledger ? <details className="company-detail"><summary>See the evidence: results over time</summary><CumulativeLine points={series} days={LEDGER_DAYS} /></details> : <DataStatus label="Published calls" error={ledgerError} refresh={ledgerRefresh} refreshing={ledgerRefreshing} />}
+      </div><div>
       {paperBook ? <PaperBookPanel data={paperBook} /> : <DataStatus label="Paper book" error={paperBookError} refresh={paperBookRefresh} refreshing={paperBookRefreshing} />}
       <ExtremesSection best={best} worst={worst} />
+      </div></div>
       {learning != null && <details className="company-detail"><summary>See the evidence: prediction accuracy</summary><CalibrationSection calibration={learning.calibration} /></details>}
       {ledger && <LedgerSection days={days} />}
       <Regrets regrets={learning?.regrets ?? null} />

@@ -7,9 +7,8 @@ export default function Analytics() {
   return (
     <section className="analytics2" aria-labelledby="analytics-title">
       <header className="analytics2-head">
-        <span className="sec-label">Evidence, not promises</span>
         <h1 id="analytics-title">Analytics</h1>
-        <p>Explore how accurate past estimates were, seasonal market patterns and reported fund holdings. Open the evidence for the calculations.</p>
+        <p>How the market readings lean today, how each month has usually gone, what the engine has learned and what large funds hold.</p>
       </header>
       <AnalyticsPanels />
     </section>

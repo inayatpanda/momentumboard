@@ -458,7 +458,7 @@ describe('Intel — the feeds say what they mean', () => {
     it('says what the pill on a headline is, once, in a line above the list', async () => {
       await writeSlice('intel:news', [mkNews(0)])
       withRouter()
-      expect(await screen.findByText(/the pill is its importance score, 0–100/i)).toBeInTheDocument()
+      expect(await screen.findByText(/the number is how much the headline matters, from 0 to 100/i)).toBeInTheDocument()
     })
 
     it('gives every score pill the same hover key', async () => {

@@ -460,8 +460,8 @@ function drawFootline(c: Cursor, text: string, fonts: Fonts): void {
 
 // ---------- The Signal ----------
 
-function drawSignal(c: Cursor, signal: ComposedReport['signal'], signalWhy: string | undefined, fonts: Fonts): void {
-  if (!signal && !signalWhy) return
+function drawSignal(c: Cursor, signal: ComposedReport['signal'], signalWhy: string | undefined, trialNote: string | undefined, fonts: Fonts): void {
+  if (!signal && !signalWhy && !trialNote) return
   sectionHeader(c, "The Signal — Today's Conviction Call", fonts)
   const padX = 14
   const padY = 12
@@ -469,7 +469,7 @@ function drawSignal(c: Cursor, signal: ComposedReport['signal'], signalWhy: stri
   const innerW = CONTENT_W - padX * 2
 
   if (!signal) {
-    const lines = wrapText(sanitizeWinAnsi(`No conviction call today — ${signalWhy}`), fonts.serifItalic, 12, innerW)
+    const lines = wrapText(sanitizeWinAnsi([trialNote ?? 'No single idea leads today.', signalWhy].filter(Boolean).join(' ')), fonts.serifItalic, 12, innerW)
     const total = padY * 2 + lines.length * 16
     c.need(total + 4)
     const top = c.y
@@ -931,7 +931,7 @@ function drawPrintEdition(c: Cursor, fonts: Fonts, p: ReportPrintData): void {
   }
   if (R.lead) drawProse(c, R.lead, fonts)
 
-  drawSignal(c, R.signal, R.signalWhy, fonts)
+  drawSignal(c, R.signal, R.signalWhy, R.trialNote, fonts)
 
   if ((p.spyCloses?.length ?? 0) >= 2 || p.sectorBars?.some(b => b && b.rs21 != null)) {
     sectionHeader(c, 'Markets at a Glance', fonts)

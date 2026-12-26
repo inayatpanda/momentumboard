@@ -79,6 +79,21 @@ const run = async () => {
     console.error('scorecard: FAILED (paper still publishes)', e) // never block the edition
   }
 
+  // The Research page's daily summary (lib/dailyRead.ts), for every reader. Once a
+  // day; a run whose models were all out of quota tries again at the next slot.
+  try {
+    const { DAILY_READ_KEY, writeDailyRead } = await import('../../netlify/functions/lib/dailyRead')
+    const read = await blobAppStore.read<{ date?: string; provider?: string }>(DAILY_READ_KEY)
+    if (read?.date !== isoDate || read.provider === 'code') {
+      const { cachedCandles } = await import('../../netlify/functions/lib/marketCache')
+      const { callLlm } = await import('../../netlify/functions/lib/llm')
+      const written = await writeDailyRead(blobAppStore, await cachedCandles('SPY').catch(() => null), nowSec, prompt => callLlm(prompt, { maxTokens: 700 }))
+      console.log(`daily summary: written by ${written.provider}`)
+    }
+  } catch (e) {
+    console.error('daily summary: FAILED (paper still publishes)', e)
+  }
+
   const paper = await blobAppStore.read<unknown>(`report:${today}`)
   if (paper) {
     console.log('paper: already composed today — skipping')

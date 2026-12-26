@@ -32,7 +32,7 @@ function shortDate(iso: string): string {
   return `${String(d).padStart(2, '0')} ${MONTHS[(m ?? 1) - 1] ?? ''}`
 }
 
-const fmtPp = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}pp`
+const fmtPp = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} points`
 
 // `.num` wraps the WHOLE numeric-bearing clause, same convention as
 // CallCard's cc-meta / PastCalls' OutcomePill — tabular-nums on a phrase that
@@ -42,7 +42,7 @@ function Example({ ex }: { ex: MissExample }) {
     <Link href={`/stock/${ex.sym}`} className="rec-regret-example pressable">
       <b>{ex.sym}</b>{' '}
       <span className="num">
-        · {shortDate(ex.date)} · {ex.excessPct >= 0 ? 'ran' : 'fell'} {fmtPp(ex.excessPct)}
+        · {shortDate(ex.date)} · {ex.excessPct >= 0 ? 'rose' : 'fell'} {fmtPp(ex.excessPct)}
       </span>
     </Link>
   )
@@ -54,12 +54,10 @@ function GateRegret({ g }: { g: RegretGate }) {
       <p className="rec-regret-label">{GATE_LABELS[g.gate]}</p>
       {/* THE COUNT (CX-15): never "pp" on this clause */}
       <p className="rec-regret-stat num">
-        Refused {g.cost} priced times
-        {g.avgCostExcessPct != null && <> · averaged {fmtPp(g.avgCostExcessPct)} when it ran</>}
+        <b>{g.cost}</b> went on to do well without us{g.avgCostExcessPct != null && <>, by {fmtPp(g.avgCostExcessPct)} on average</>}
       </p>
       <p className="rec-regret-stat num">
-        Saved {g.saved} priced times
-        {g.avgSavedExcessPct != null && <> · averaged {fmtPp(g.avgSavedExcessPct)}</>}
+        <b>{g.saved}</b> did badly, so the check helped{g.avgSavedExcessPct != null && <>, by {fmtPp(g.avgSavedExcessPct)} on average</>}
       </p>
       {g.causal && (
         <p className="rec-regret-causal num">
@@ -80,13 +78,13 @@ function GateRegret({ g }: { g: RegretGate }) {
 export function Regrets({ regrets }: { regrets: LearningSlice['regrets'] }) {
   return (
     <section aria-label="Regrets">
-      <p className="sec-label">Regrets — what the gates refused</p>
+      <p className="sec-label">What the checks turned away</p>
       {!regrets ? (
-        <p className="cc-reason">Not enough measured misses yet — the regret surface fills in as refusals mature.</p>
+        <p className="cc-reason">Not enough refused stocks have been followed up yet.</p>
       ) : (
         <>
           {regrets.topGates.length === 0 ? (
-            <p className="cc-reason">Nothing measurable yet — no gate has cost or saved enough to rank.</p>
+            <p className="cc-reason">No check has cost or saved enough to rank yet.</p>
           ) : (
             regrets.topGates.map(g => <GateRegret key={g.gate} g={g} />)
           )}

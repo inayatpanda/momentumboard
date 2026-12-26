@@ -9,6 +9,8 @@
 // and the scan are deterministic in tests. Fail-soft: a candidate that lacks the
 // data a rule needs simply doesn't fire that rule.
 
+import { isUsMarketHoliday } from '../../../shared/usMarketHolidays'
+
 // ---- flag kinds + shapes ----
 
 export type FlagKind = 'entry-zone' | 'second-chance' | 'breakout'
@@ -83,8 +85,9 @@ const within = (price: number, level: number, frac: number) => level > 0 && Math
  * crypto alert lane, if one is ever wanted, is its own build with its own
  * seam; until then the scan must not push "back at entry" on a 24/7 tape it
  * is misreading. */
-export function boardFlagRows<T extends { nearMiss?: boolean; observation?: boolean; cohort?: string }>(board: readonly T[], limit: number): T[] {
-  return board.filter(p => p.nearMiss !== true && p.observation !== true && p.cohort !== 'crypto').slice(0, limit)
+export function boardFlagRows<T extends { nearMiss?: boolean; observation?: boolean; cohort?: string; staleReason?: string }>(board: readonly T[], limit: number): T[] {
+  // …nor a row whose entry was already an old price when the list was made
+  return board.filter(p => p.nearMiss !== true && p.observation !== true && p.cohort !== 'crypto' && !p.staleReason).slice(0, limit)
 }
 
 /** Which board rows CARRY RISK — the rows a "second chance" can be offered on,
@@ -176,8 +179,9 @@ export type ScanWindow = 'london-open' | 'power-hour'
 // clock; Intl resolves DST correctly, so no hand-rolled offset maths.
 const WINDOW_HOUR: Record<number, ScanWindow> = { 15: 'london-open', 19: 'power-hour' }
 
-/** The scan window `nowMs` falls in, or null. Weekdays only; a 15-min slot at
- * :30–:45 (the 5-minute runner lands on :30/:35/:40 there). Deterministic. */
+/** The scan window `nowMs` falls in, or null. New York trading days only —
+ * weekday and not a holiday (25 December 2026 was a Friday, and an alert went
+ * out on it); a 15-min slot at :30–:45 (the 5-minute runner lands on :30/:35/:40 there). Deterministic. */
 export function scanWindowAt(nowMs: number): ScanWindow | null {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
@@ -185,6 +189,7 @@ export function scanWindowAt(nowMs: number): ScanWindow | null {
   const get = (t: string) => parts.find(p => p.type === t)?.value ?? ''
   const weekday = get('weekday')
   if (weekday === 'Sat' || weekday === 'Sun') return null
+  if (isUsMarketHoliday(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(nowMs)))) return null
   const hour = parseInt(get('hour'), 10) % 24 // some ICU builds render midnight as '24'
   const minute = parseInt(get('minute'), 10)
   if (minute < 30 || minute >= 45) return null

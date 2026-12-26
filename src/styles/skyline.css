@@ -1,0 +1,83 @@
+/* THE SKYLINE. Marine Drive after sunset (dark) and in the morning (light).
+   Every colour here belongs to the picture; the rest of the app reads the
+   ordinary tokens in tokens.css. */
+.sky {
+  --lamp: #ffd98c;
+  --air: linear-gradient(#231a58, #57357f 46%, #b8618a 78%, #f0957a);
+  --sea: linear-gradient(#0c5f77, #083f58 42%, #062b42);
+  --hill: #3b2a66;
+  --bay: #0b5a72;
+  --road: #1a1740;
+  --wall: #8d7fae;
+  --name: #fff;
+  --pts-up: #ffe1a3;
+  --pts-down: #a9f3ee;
+  --lit: #ffd07a;
+  --unlit: #ffffff17;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+[data-theme='light'] .sky {
+  --lamp: #fff3c9;
+  --air: linear-gradient(#9fd3ea, #cfe9ec 52%, #f8ecd2);
+  --sea: linear-gradient(#3fa9b8, #79c6ca 48%, #a9dbd6);
+  --hill: #a9c9bf;
+  --bay: #45adba;
+  --road: #6c675c;
+  --wall: #fffaf0;
+  --name: #12303c;
+  --pts-up: #12303c;
+  --pts-down: #062c38;
+  --lit: #3c6f80;
+  --unlit: #3c6f8055;
+}
+.sky-air, .sky-sea { position: absolute; left: 0; right: 0; }
+.sky-air { top: 0; background: var(--air); }
+.sky-sea { bottom: 0; background: var(--sea); }
+.sky-pan { position: absolute; inset: 0; overflow: hidden; }
+.sky-pan[data-pans] { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sky-pan::-webkit-scrollbar { display: none; }
+.sky svg { display: block; }
+.sky-hill { fill: var(--hill); opacity: 0.55; }
+.sky-bay { fill: var(--bay); opacity: 0.35; }
+.sky-road { fill: none; stroke: var(--road); }
+.sky-wall { fill: none; stroke: var(--wall); stroke-width: 2.5; }
+.sky-lamps path { stroke: var(--wall); stroke-width: 1; }
+.sky-palms path { fill: none; stroke: var(--road); stroke-width: 2; stroke-linecap: round; }
+.sky-bulb { fill: #fff7df; }
+[data-theme='light'] .sky-palms path { stroke: #3f7a56; }
+[data-theme='light'] .sky-lamps { opacity: 0.75; }
+[data-theme='light'] .sky-bulb { fill: #fff; stroke: #6c675c; stroke-width: 0.8; }
+
+.sky-b { --wall-c: #2c2560; --edge: #ffffff24; }
+.sky-b.tone1 { --wall-c: #3b2a67; } .sky-b.tone2 { --wall-c: #20376b; } .sky-b.tone3 { --wall-c: #4b2f62; } .sky-b.tone4 { --wall-c: #1d2a5a; }
+.sky-b.behind { --wall-c: #0f5570; --edge: #a9f3ee33; --lit: #7fe3e0; --unlit: #ffffff14; }
+.sky-b.behind.tone1 { --wall-c: #11496a; } .sky-b.behind.tone2 { --wall-c: #0d6172; } .sky-b.behind.tone3 { --wall-c: #174a72; } .sky-b.behind.tone4 { --wall-c: #0c5264; }
+[data-theme='light'] .sky-b { --wall-c: #f8e9c8; --edge: #b78f5a77; }
+[data-theme='light'] .sky-b.tone1 { --wall-c: #f4cdb6; } [data-theme='light'] .sky-b.tone2 { --wall-c: #d3e6d2; } [data-theme='light'] .sky-b.tone3 { --wall-c: #f5d68d; } [data-theme='light'] .sky-b.tone4 { --wall-c: #cfe0ec; }
+[data-theme='light'] .sky-b.behind { --wall-c: #7cc4cb; --edge: #0b56664d; --lit: #e9fbf7; --unlit: #0b566633; }
+[data-theme='light'] .sky-b.behind.tone1 { --wall-c: #6dbac6; } [data-theme='light'] .sky-b.behind.tone2 { --wall-c: #8bcdca; } [data-theme='light'] .sky-b.behind.tone3 { --wall-c: #74b5cb; } [data-theme='light'] .sky-b.behind.tone4 { --wall-c: #82c8d2; }
+.sky-body { fill: var(--wall-c); stroke: var(--edge); stroke-width: 1; }
+.sky-bands { stroke: var(--edge); stroke-width: 1.6; fill: none; }
+.sky-lit { fill: var(--lit); }
+.sky-dark { fill: var(--unlit); }
+.sky-name { font: 650 13.5px/1 Archivo, sans-serif; font-stretch: 88%; fill: var(--name); }
+.sky-pts { font: 750 13px/1 Archivo, sans-serif; font-stretch: 84%; font-variant-numeric: tabular-nums; }
+.sky-b.ahead .sky-pts { fill: var(--pts-up); }
+.sky-b.behind .sky-pts { fill: var(--pts-down); }
+.sky-ripples path { fill: none; stroke: #fff; stroke-opacity: 0.16; stroke-width: 1.2; stroke-linecap: round; }
+[data-theme='light'] .sky-ripples path { stroke-opacity: 0.5; }
+.sky-hit { position: absolute; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.sky-hit:hover { background: #ffffff1c; }
+.sky-hit:active { background: #ffffff33; }
+.sky-hit:focus-visible { outline: 3px solid var(--name); outline-offset: -1px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-rise { animation: sky-rise 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) both; animation-delay: calc(var(--n) * 28ms); }
+  .sky-name, .sky-pts { animation: sky-in 0.4s ease-out both; animation-delay: calc(0.42s + var(--n) * 28ms); }
+  .sky-ripples path { animation: sky-drift 14s ease-in-out infinite alternate; }
+  @keyframes sky-rise { from { transform: scaleY(0.02); } to { transform: scaleY(1); } }
+  @keyframes sky-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sky-drift { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+}

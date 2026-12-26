@@ -5,7 +5,7 @@ import { useSlice } from '../lib/useSlice'
 import { isNewSince, useNoteSeen, useSeenBaseline } from '../lib/lastSeen'
 import { useLiveQuotes } from '../lib/useLiveQuotes'
 import { usePullRefresh } from '../lib/usePullRefresh'
-import { getBoardSlice } from '../lib/apiViews'
+import { getBoardSlice, getTrial } from '../lib/apiViews'
 import type { BoardBlob } from '../lib/apiViews'
 import { splitBoardRows } from '../lib/boardTaxonomy'
 import { NO_BOARD_YET, NO_SIZED_NO_ROUTE, NO_SIZED_TODAY } from '../lib/copy'
@@ -25,12 +25,13 @@ import { MarketPatterns } from './parts/MarketPatterns'
 import { LearningPanel } from './parts/LearningPanel'
 import { DecisionCockpit } from './parts/DecisionCockpit'
 import { BrandMark } from '../components/BrandMark'
+import { TrialPanel } from './parts/TrialPanel'
 import { RecoveryShortlist } from './parts/RecoveryShortlist'
 import '../styles/research.css'
 
 const DESK_VIEWS = ['today', 'research', 'learning'] as const
 type DeskView = typeof DESK_VIEWS[number]
-const VIEW_LABELS: Record<DeskView, string> = { today: 'Today', research: 'Research', learning: 'Patterns' }
+const VIEW_LABELS: Record<DeskView, string> = { today: 'Ideas', research: 'Research', learning: 'Patterns' }
 
 function useMobileDesk() {
   const read = () => typeof window !== 'undefined' && window.innerWidth <= 760
@@ -60,17 +61,20 @@ function MarketContext({ blob }: { blob: BoardBlob | null }) {
   </section>
 }
 
-export default function Today() {
+export default function Ideas() {
   // One cached board slice owns the published calls, research and learning.
   const [newsOpen, setNewsOpen] = useState(false)
   const [view, setView] = useState<DeskView>(() => ['results', 'patterns', 'strategies'].includes(new URLSearchParams(window.location.search).get('view') ?? '') ? 'learning' : 'today')
   const mobile = useMobileDesk()
   const tabs = useRef<Partial<Record<DeskView, HTMLButtonElement | null>>>({})
   const { data, refreshing, refresh, error } = useSlice('board', getBoardSlice)
+  const trial = useSlice('trial', getTrial)
   const { pull } = usePullRefresh(refresh)
   const blob = data?.board ?? null
   const rows = blob?.board ?? []
   const { sized, developing, watch, observations } = splitBoardRows(rows)
+  // an idea the price had already overtaken is said to be gone, not left out in silence
+  const withdrawn = (blob?.board ?? []).filter(p => p.staleReason)
   const clearedButUnsized = developing.length + watch.length + observations.length > 0
   const liveSyms = [...new Set([...sized, ...rows.filter(r => r.wildcard)].map(r => r.sym))]
   const liveQuotes = useLiveQuotes(liveSyms)
@@ -83,22 +87,22 @@ export default function Today() {
       <RefreshStrip refreshing={refreshing} pull={pull} onRefresh={refresh} />
       {mobile && <div className="brief-appbar"><span className="brief-wordmark"><BrandMark /> StreetSignal</span><div>
         <Link href="/stocks" className="brief-icon-button" aria-label="Search stocks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></Link>
-        <button type="button" className="brief-icon-button" aria-label="Refresh daily brief" disabled={refreshing} onClick={refresh}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+        <button type="button" className="brief-icon-button" aria-label="Refresh ideas" disabled={refreshing} onClick={refresh}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
       </div></div>}
       <header className="research-hero">
         <div>
-          <p className="research-eyebrow">{mobile ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }).format(new Date()) : 'StreetSignal / today'}</p>
-          <div className="research-heading"><h1>{mobile ? 'Your daily brief' : 'Your daily brief'}</h1>{boardIsNew && <span className="new-dot" aria-label="New board since your last visit" />}</div>
-          {!mobile && <p className="research-deck">Find ideas, understand the risks and check the results.</p>}
+          <p className="research-eyebrow">{mobile ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }).format(new Date()) : 'Updated every weekday morning'}</p>
+          <div className="research-heading"><h1>Ideas on trial</h1>{boardIsNew && <span className="new-dot" aria-label="New board since your last visit" />}</div>
+          <p className="research-deck">Each morning the app picks stocks it expects to rise or fall, then marks itself.</p>
           <SessionLine generatedAt={blob?.generatedAt} />
         </div>
         <nav className="research-jump" aria-label="Research desk sections">
-          <a href="#published-calls">Predictions <span aria-hidden="true">↗</span></a>
+          <a href="#published-calls">Ideas <span aria-hidden="true">↗</span></a>
           <a href="#opportunities">Research <span aria-hidden="true">↗</span></a>
           <a href="#historical-learning">Patterns <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
-      {mobile && <nav className="mobile-desk-tabs" role="tablist" aria-label="Daily brief views">
+      {mobile && <nav className="mobile-desk-tabs" role="tablist" aria-label="Idea views">
         {DESK_VIEWS.map(key => <button key={key} ref={el => { tabs.current[key] = el }} type="button" role="tab"
           id={`brief-tab-${key}`} aria-selected={view === key} aria-controls={`brief-panel-${key}`} tabIndex={view === key ? 0 : -1}
           onClick={() => setView(key)} onKeyDown={event => {
@@ -109,7 +113,7 @@ export default function Today() {
             if (next) { event.preventDefault(); setView(next); tabs.current[next]?.focus() }
           }}>{VIEW_LABELS[key]}</button>)}
       </nav>}
-      {!mobile && <><MarketContext blob={blob} /><DecisionCockpit data={data} /></>}
+      {!mobile && <><TrialPanel trial={trial.data} error={trial.error} refresh={trial.refresh} refreshing={trial.refreshing} /><MarketContext blob={blob} /><DecisionCockpit data={data} /></>}
       {error && <section className="card research-error" role="alert" aria-label="Board refresh failed">
         <p><strong>{blob ? 'The board could not refresh. Showing the saved board.' : "Today's board could not load."}</strong></p>
         <p>{error}</p>
@@ -120,24 +124,26 @@ export default function Today() {
         <summary><span>Market backdrop</span><span className="mobile-market-tone">{blob?.worldTape?.tone ?? 'Awaiting data'}</span><span className="mobile-market-chevron" aria-hidden="true">⌄</span></summary>
         <MarketContext blob={blob} /><DecisionCockpit data={data} />
       </details>}
+      {mobile && <TrialPanel trial={trial.data} error={trial.error} refresh={trial.refresh} refreshing={trial.refreshing} />}
       <section id="published-calls" className="research-section research-calls" aria-label="Published and active calls">
-        <RecoveryShortlist lab={data?.engineLab} onResearch={() => { setView('research'); if (!mobile) document.getElementById('opportunities')?.scrollIntoView({behavior:'smooth'}) }} />
         <div className="research-section-head">
-          <div><p className="research-eyebrow">Today’s predictions</p><h2>Published predictions</h2></div>
-          {blob && <span className="research-count num">{sized.length} {sized.length === 1 ? 'prediction' : 'predictions'}</span>}
+          <div><h2>Today’s ideas</h2></div>
+          {blob && <span className="research-count num">{sized.length} {sized.length === 1 ? 'idea' : 'ideas'}</span>}
         </div>
         <StaleBoardNote date={blob?.date} />
         {error && blob === null ? null : data && blob === null ? <p className="research-empty">{NO_BOARD_YET}</p>
           : blob === null ? <div aria-label="Loading board"><div className="skeleton" style={{ height: 118, marginBottom: 10 }} /><div className="skeleton" style={{ height: 118 }} /></div>
           : sized.length === 0 ? <p className="research-empty">{clearedButUnsized ? NO_SIZED_NO_ROUTE : NO_SIZED_TODAY}</p>
-          : <div className={`today-cards${mobile ? ' brief-call-list' : ''}`}>{sized.map(row => <CallCard key={row.id} row={row} quote={liveQuotes[row.sym]} compact={mobile} />)}</div>}
+          : <div className={`today-cards${mobile ? ' brief-call-list' : ''}`}>{sized.map(row => <CallCard key={row.id} row={row} quote={liveQuotes[row.sym]} compact={mobile} trial={trial.data} />)}</div>}
         {mobile && blob && sized.length === 0 && <button type="button" className="brief-research-link" onClick={() => setView('research')}>Explore research ideas <span aria-hidden="true">→</span><small>Price falls, short-term ideas and the reasons behind them</small></button>}
+        {withdrawn.length > 0 && <ul className="ideas-off" aria-label="Taken off the list">{withdrawn.map(p => <li key={p.id}><Link href={`/stock/${p.sym}`}>{p.name ?? p.sym}</Link> was taken off the list. {p.staleReason}.</li>)}</ul>}
         <IntradayFlagsStrip blob={data?.intradayFlags ?? null} />
         {!!(data?.openTrace?.entries?.length || data?.openTrace?.closed?.length) && <details className="research-disclosure">
           <summary>Follow earlier calls <span>{data?.openTrace?.entries?.length ?? 0} open · {data?.openTrace?.closed?.length ?? 0} awaiting results</span></summary>
           <div className="research-disclosure-body"><OpenCallsStrip entries={data?.openTrace?.entries} closed={data?.openTrace?.closed} /></div>
         </details>}
         <CountsRail board={rows} />
+        <RecoveryShortlist lab={data?.engineLab} onResearch={() => { setView('research'); if (!mobile) document.getElementById('opportunities')?.scrollIntoView({behavior:'smooth'}) }} />
       </section>
       {mobile && <nav className="mobile-brief-links" aria-label="Explore intelligence">
         <Link href="/intel#news"><span className="brief-explore-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span><span>News & events<small>What’s moving markets</small></span><span aria-hidden="true">↗</span></Link>
@@ -159,7 +165,7 @@ export default function Today() {
       </div>
       </div>
       {!mobile && <section className="research-section research-intelligence" aria-label="News and social intelligence">
-        <div className="research-section-head"><div><p className="research-eyebrow">04 / Wider context</p><h2>News & channel views</h2></div><span className="research-section-note">Read the sources behind each idea</span></div>
+        <div className="research-section-head"><div><p className="research-eyebrow">Wider context</p><h2>News & channel views</h2></div><span className="research-section-note">Read the sources behind each idea</span></div>
         <div className="research-notebook-grid">
           <details className="research-disclosure" onToggle={e => setNewsOpen(e.currentTarget.open)}><summary><span><strong>News & upcoming events</strong><small>Latest headlines and the earnings calendar</small></span><span className="research-disclosure-plus" aria-hidden="true">+</span></summary>
             <div className="research-disclosure-body">{newsOpen && <TodayHeadlines />}<EventRadarStrip radar={data?.eventRadar} /><Link className="research-text-link" href="/intel#news">Open the news desk →</Link></div>

@@ -26,7 +26,7 @@
   gap: 8px;
 }
 .v2 .gl-gate-label {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
 }
 .v2 .gl-gate-current {
@@ -49,7 +49,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-dim);
   flex: 0 0 auto;
   line-height: 1.2;
@@ -58,9 +58,9 @@
   align-items: flex-end;
 }
 .v2 .gl-gate-end {
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  
+  
   font-weight: 700;
 }
 /* A THRESHOLD IS A POSITION, NOT A QUANTITY (visibility wave, 2026-08-17).
@@ -89,7 +89,7 @@
 .v2 .gl-gate-what {
   margin: -2px 0 2px;
   color: var(--text);
-  font-size: 13px;
+  font-size: 14.5px;
 }
 .v2 .gl-gate-base {
   margin: 0;
@@ -99,7 +99,7 @@
   display: block;
 }
 .v2 .gl-history-prose {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--text-dim);
 }
 .v2 .gl-history-prose .sp-step-gate {
@@ -109,7 +109,7 @@
 /* the section intros that make the page legible at all */
 .v2 .gl-page-intro {
   margin: -6px 0 18px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.55;
 }
 .v2 .gl-intro {
@@ -138,7 +138,7 @@
   border-left: 3px solid var(--accent);
   background: var(--surface-glass);
   border-radius: 0 var(--radius-card) var(--radius-card) 0;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-style: italic;
   color: var(--text);
 }
@@ -175,13 +175,13 @@
     'bars bars';
   align-items: center;
   gap: 3px 8px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .v2 .gl-weight-name {
   grid-area: name;
   color: var(--text);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14.5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -235,11 +235,11 @@
   padding: 6px 0;
   text-decoration: none;
   color: inherit;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .v2 .gl-roster-sym {
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 .v2 .gl-roster-cap {
   color: var(--text-dim);
@@ -258,13 +258,13 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 .v2 .gl-cred-table th {
   text-align: left;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  
+  
   color: var(--text-dim);
   padding: 0 8px 6px 0;
   font-weight: 700;

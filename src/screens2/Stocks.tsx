@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 're
 import { Link, useLocation, useSearch } from 'wouter'
 import { db, type WatchItem } from '../lib/db'
 import { useSlice } from '../lib/useSlice'
+import { useWide } from '../lib/useWide'
 import { usePullRefresh, useSlicesRefresh, type SliceRefreshEntry } from '../lib/usePullRefresh'
 import { getQuotes, getMovers, getSectors } from '../lib/api'
 import { mirrorConfig } from '../lib/configMirror'
@@ -72,6 +73,8 @@ export default function Stocks() {
   const [query, setQuery] = useState('')
   const [searchError, setSearchError] = useState(false)
   const [items, setItems] = useState<WatchItem[]>([])
+  // a phone shows six, then a button; a wide screen has room for the whole list
+  const cap = useWide(1200) ? 30 : 6
   const [watchLoaded, setWatchLoaded] = useState(false)
   const [section, updateSection] = useState<StockSection>(() => sectionFromSearch(search))
   useEffect(() => { updateSection(sectionFromSearch(search)) }, [search])
@@ -142,7 +145,7 @@ export default function Stocks() {
   ]
   if (section === 'strategies' || section === 'sell') refreshEntries.push({ key: 'strategy-choices', fetcher: getStrategyChoices })
   const filteredItems = watchFilter ? items.filter(i => watchSector(i.symbol, directory?.rows ?? []) === watchFilter) : items
-  const visibleItems = showAll ? filteredItems : filteredItems.slice(0, 6)
+  const visibleItems = showAll ? filteredItems : filteredItems.slice(0, cap)
   const visibleSymbols = visibleItems.map(i => i.symbol)
   if (visibleSymbols.length) refreshEntries.push({ key: `quotes:${visibleSymbols.join(',')}`, fetcher: () => getQuotes(visibleSymbols) }, { key: `stock-contexts:${visibleSymbols.join(',')}`, fetcher: () => getStockContexts(visibleSymbols) })
   const { refresh, refreshing } = useSlicesRefresh(refreshEntries)
@@ -225,7 +228,7 @@ export default function Stocks() {
         {watchFilter && <button className="discovery-back" onClick={() => setWatchFilter('')}>← All watched stocks</button>}
         {removed && <div className="watch-undo" role="status">{removed.symbol} removed <button onClick={undoRemove}>Undo</button></div>}
         {!watchLoaded ? <div className="skeleton" style={{ height: 280 }} /> : !items.length ? <div className="stocks-empty"><p>Your watchlist is empty.</p><p>Find a company you want to follow, then tap +.</p><button onClick={() => setSection('discover')}>Discover stocks</button></div> : !visibleItems.length ? <p className="cc-reason">No watched stocks remain in this sector.</p> : <WatchlistRows key={visibleSymbols.join(',')} items={visibleItems} onRemove={editing ? remove : undefined} names={names} />}
-        {filteredItems.length > 6 && <button className="discovery-more" onClick={() => setShowAll(v => !v)}>{showAll ? 'Show fewer' : `View all ${filteredItems.length} stocks`}</button>}
+        {filteredItems.length > cap && <button className="discovery-more" onClick={() => setShowAll(v => !v)}>{showAll ? 'Show fewer' : `View all ${filteredItems.length} stocks`}</button>}
         {!!directory && <WatchlistSectors symbols={symbols} directory={directory.rows} selected={watchFilter} onSelect={value => { setWatchFilter(value); setShowAll(false) }} />}
         <section className="stocks-sector-preview" aria-label="Browse by sector"><div className="discovery-heading"><h2>Explore sectors</h2><button className="stocks-text-link" onClick={() => { setSector(''); setSection('discover') }}>View all →</button></div>
           <div className="sector-preview-grid">{['Technology', 'Healthcare', 'Financials', 'Energy'].map(name => <button key={name} onClick={() => { setSector(name); setSection('discover') }}><span aria-hidden="true"><SectorIcon sector={name} /></span><strong>{name}</strong><span aria-hidden="true">↗</span></button>)}</div>

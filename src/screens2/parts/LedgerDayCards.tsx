@@ -12,6 +12,7 @@ import { Link } from 'wouter'
 import type { LedgerDay, JourneyCall } from '../../lib/apiViews'
 import { rowKind, unsizedReason } from '../../lib/boardTaxonomy'
 import { WILDCARD_LABEL, WILDCARD_WARNING } from '../../../shared/engine/voice'
+import { longDate } from '../../lib/format'
 import { CohortPill } from './CohortMarks'
 // The outcome pill is SHARED with PastCalls (crypto-v2 wave, finding 2): both
 // surfaces held a private copy hard-coding `10d … vs SPY`, which is false twice
@@ -32,21 +33,21 @@ function LedgerCard({ c }: { c: JourneyCall }) {
         <Link href={`/stock/${c.sym}`} className="rec-ledger-sym pressable">
           {c.sym}
         </Link>
-        <span className={`pill ${c.side}`}>{c.side === 'long' ? 'Long' : 'Short'}</span>
+        <span className={`pill ${c.side}`}>{c.side === 'long' ? 'Expected a rise' : 'Expected a fall'}</span>
         <CohortPill cohort={c.cohort} />
         {sized && (
           <span className="pill accent" aria-label={`Grade ${c.grade}`}>
             {c.grade}
           </span>
         )}
-        {c.shadow && <span className="pill">shadow — never a live size</span>}
-        {c.observation && <span className="pill">observation — no ISA route</span>}
+        {c.shadow && <span className="pill">test idea</span>}
+        {c.observation && <span className="pill">watched only</span>}
       </div>
       {c.thesis && <p className="rec-ledger-thesis">{c.thesis}</p>}
       <div className="rec-ledger-out">
         {c.outcome10 && <OutcomePill lens={10} o={c.outcome10} cohort={c.cohort} />}
         {c.outcome21 && <OutcomePill lens={21} o={c.outcome21} cohort={c.cohort} />}
-        {!c.outcome10 && !c.outcome21 && <span className="cc-reason">Not yet matured — no graded outcome.</span>}
+        {!c.outcome10 && !c.outcome21 && <span className="cc-reason">Not marked yet.</span>}
       </div>
       {/* the reason line: only the shapes the shared law names one for — a
           sized (and non-shadow) row carries its grade instead and gets none */}
@@ -85,7 +86,7 @@ function AwaitingMaturity({ calls }: { calls: JourneyCall[] }) {
   return (
     <details className="rec-ledger-awaiting">
       <summary className="cc-reason">
-        <span className="num">{calls.length}</span> {calls.length === 1 ? 'call' : 'calls'} awaiting maturity
+        <span className="num">{calls.length}</span> {calls.length === 1 ? 'idea' : 'ideas'} not marked yet
       </summary>
       {calls.map(c => (
         <LedgerCard key={c.id} c={c} />
@@ -111,7 +112,7 @@ export function LedgerDayCards({ days }: { days: LedgerDay[] }) {
         const open = d.predictions.filter(c => !matured(c))
         return (
           <div className="rec-ledger-day" key={d.date}>
-            <p className="sec-label num">{d.date}</p>
+            <p className="sec-label">{longDate(d.date)}</p>
             {graded.map(c => (
               <LedgerCard key={c.id} c={c} />
             ))}

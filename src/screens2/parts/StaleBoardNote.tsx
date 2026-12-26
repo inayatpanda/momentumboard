@@ -32,7 +32,7 @@ export function staleBoardLine(boardDate: string | null | undefined, nowMs: numb
   const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
   const sameYear = today.slice(0, 4) === String(y)
   const stamp = `${d} ${MONTHS[m - 1] ?? ''}${sameYear ? '' : ` ${y}`}`
-  return `${weekday}'s board (${stamp}) — the engine publishes on weekday mornings.`
+  return `From ${weekday} ${stamp}. New ideas come on weekday mornings.`
 }
 
 export function StaleBoardNote({ date, now }: { date?: string | null; now?: number }) {

@@ -5,13 +5,13 @@ import { applyHistoryGate, withFinancialHistory, type HistoricalStudy } from '..
 import type { ValuationCapitalization } from '../../../shared/sectorFinancials'
 import { consensusTickers, type VideoExtract } from './videoTrends'
 import { gradeSocialRecord, socialGradingQueue, summarizeSocialOutcomes, type SocialOutcomeRecord } from '../../../shared/engine/socialOutcomes'
-import { SOCIAL_LEDGER_KEY, updateSocialLedger } from './socialLedger'
+import { catchUpSocialClaims, SOCIAL_LEDGER_KEY, updateSocialLedger } from './socialLedger'
 import type { Candle, RegimeColor } from '../../../shared/types'
 import type { AppStore } from './store'
 import { validateConfig, type AppConfig } from '../../../shared/config'
 import { atr, swingCapacity } from '../../../shared/indicators'
 import { technicalStage, type Stage } from '../../../shared/technicals'
-import { breadthAbove50, refineRegime, regimeFromCandles } from '../../../shared/setups'
+import { breadthAbove50, marketLight } from '../../../shared/setups'
 import { seasonalitySummary } from '../../../shared/seasonality'
 import {
   catalystFactor,
@@ -123,7 +123,7 @@ import {
 import { GATE_STATE_KEY, advanceGateState, effectiveGates, gateEligibility, gateFeedbackDisabled, normaliseGateState } from '../../../shared/engine/gateState'
 import { classifyOutcome, postMortemKey } from '../../../shared/engine/postMortem'
 import { horizonOf } from '../../../shared/engine/horizon'
-import { type ChannelCredState } from '../../../shared/engine/channelCred'
+import { creditChannels, type ChannelCredState } from '../../../shared/engine/channelCred'
 import { computeCohortRung, computeRung, cohortRungOf, directionRungOf, initRisk, isRouteEtp, mapInstrument, migrateRisk, spotInstrument, RUNG_RISK_PCT, type CohortRung, type RiskState } from '../../../shared/engine/riskLadder'
 import { capCohortOf, SMALL_CAP_MAX_USD_M, type CapCohortOrUnknown } from '../../../shared/engine/capClass'
 import { avgDollarVol20, ROSTER_MAX, updateRoster, type RosterCandidate, type RosterEntry } from '../../../shared/engine/roster'
@@ -148,12 +148,17 @@ import { loadUniverseSeed } from '../../../shared/engine/discovery/universeSeed'
 import { withRecoveryContext } from '../../../shared/engine/researchContext'
 import { labEvidenceCount, labGradingQueue, retainLabRecords } from '../../../shared/engine/labLifecycle'
 import { appendResearchReport, buildResearchLearning, type ResearchReportSnapshot } from '../../../shared/engine/researchLearning'
+import { staleReason } from '../../../shared/engine/freshness'
 import { conditionRecoveryForecast } from '../../../shared/engine/researchConditioning'
 
 export interface EngineDeps {
   valuationCapitalization?: (sym: string) => Promise<ValuationCapitalization | null>
   businessHealth?: (sym: string) => Promise<BusinessHealthSnapshot>
   candles: (sym: string) => Promise<Candle[] | null>
+  /** The freshest price there is, asked for the few rows about to be offered
+   * (freshness.ts). OPTIONAL, and that is the fail-soft: absent — a replay, every
+   * existing fixture — means the check does not run and the board is unchanged. */
+  latestQuote?: (sym: string) => Promise<{ price: number; asOf: number } | null>
   candles5y: (sym: string) => Promise<Candle[] | null>
   capUsdM: (sym: string) => Promise<number | null>
   companyName: (sym: string) => Promise<string | null>
@@ -346,7 +351,15 @@ export function defaultDeps(
     },
     candles: async sym => {
       const { cachedCandles } = await import('./marketCache')
-      return cachedCandles(sym)
+      const candles = await cachedCandles(sym)
+      if (!candles?.length) return candles
+      const { withLastSession } = await import('./lastSession')
+      const { fetchYahooChart } = await import('./yahoo')
+      return withLastSession(sym, candles, Math.floor(Date.now() / 1000), s => fetchYahooChart(s, '5d'))
+    },
+    latestQuote: async sym => {
+      const { cachedQuote } = await import('./marketCache')
+      return cachedQuote(sym, env.FINNHUB_API_KEY ?? '')
     },
     candles5y: async sym => {
       const { cachedCandles5y } = await import('./marketCache')
@@ -1371,8 +1384,14 @@ export async function gradeOutstanding(store: AppStore, deps: EngineDeps, nowSec
   // Persisted source claims survive long enough to mature. Only quotes captured
   // under the current evidence contract enter; legacy summaries are not backfilled
   // as if their claims were known earlier. This evaluation stays in shadow.
+  try {
+    const caughtUp = await catchUpSocialClaims(store, nowSec)
+    if (caughtUp) console.log(`SOCIAL: ${caughtUp} published claims added to the outcome record`)
+  } catch (e) {
+    console.warn('SOCIAL: catch-up failed, trying again next run —', e instanceof Error ? e.message : e)
+  }
   const socialRecords = await store.read<SocialOutcomeRecord[]>(SOCIAL_LEDGER_KEY) ?? []
-  const socialDue = socialGradingQueue(socialRecords, nowSec)
+  const socialDue = socialGradingQueue(socialRecords, nowSec, 60)
   const socialUpdates = new Map<string, SocialOutcomeRecord>()
   for (const record of socialDue) {
     const prices = await getCandles(record.sym)
@@ -1384,6 +1403,8 @@ export async function gradeOutstanding(store: AppStore, deps: EngineDeps, nowSec
       return result ? { ...result, app: row.app ?? result.app, creator: row.creator ?? result.creator } : row
     }))
     await store.write('social-learning:v1', summarizeSocialOutcomes(updated))
+    const credit = creditChannels(await store.read<ChannelCredState>('channel-credibility') ?? {}, updated)
+    if (credit.added) await store.write('channel-credibility', credit.state)
   }
 
   // scorecard: the rolled-up honesty pane. Aggregates the CALIBRATED outcome —
@@ -1704,7 +1725,6 @@ export async function buildBoard(
 
   const [spy, qqq] = await Promise.all([deps.candles('SPY'), deps.candles('QQQ')])
   if (!spy) throw new Error('no SPY candles — engine cannot run')
-  const baseRegime = qqq ? regimeFromCandles(spy, qqq) : ('unknown' as const)
   const spyCloses = spy.map(c => c.c)
 
   // discovery inflows → roster candidates. Media titles come first: theme
@@ -2205,7 +2225,7 @@ export async function buildBoard(
   const vixCandles = await deps.candles(VIX_SYMBOL.sym).catch(() => null)
   const vixLevel = vixCandles?.length ? vixCandles[vixCandles.length - 1].c : null
   const breadth = breadthAbove50([...candleMap.values()].map(cs => cs.map(c => c.c)))
-  const regime = baseRegime === 'unknown' ? baseRegime : refineRegime(baseRegime, breadth, vixLevel)
+  const regime = qqq ? marketLight(spy, qqq, breadth, vixLevel) : ('unknown' as const)
 
   const candidates: RosterCandidate[] = candidateSyms
     .filter(s => candleMap.has(s))
@@ -3341,6 +3361,24 @@ export async function buildBoard(
       b.horizon = horizonOf({ watchOnly: true, belowBase: b.belowBase, stage: b.stage, setup: b.setup, evidence: b.evidence })
     }
   }
+  // ---- NOTHING IS OFFERED AT A PRICE THAT HAS GONE ----
+  // Before the slots are handed out, so a row that has already run frees its slot
+  // for the next one. It stays on the board as a watch row that says why, and it
+  // is kept out of the ledger below: an idea nobody could have taken at its entry
+  // is not evidence about the engine either way.
+  const stale = new Map<string, string>()
+  if (deps.latestQuote) {
+    await mapLimit(board.filter(b => !b.shadow && b.cohort !== 'crypto'), 6, async row => {
+      const quote = row.watchOnly ? null : await deps.latestQuote!(row.sym).catch(() => null)
+      const why = staleReason(row, candleMap.get(row.sym), quote, nowSec)
+      if (!why) return
+      stale.set(row.id, why)
+      row.staleReason = why
+      trace.revise(row.sym, 'called-watch', { side: row.side, source: sources.get(row.sym.toUpperCase())?.source, detail: `not offered · ${why}` })
+    })
+    if (stale.size) console.log('BOARD: not offered on a late price —', [...stale].map(([id, why]) => `${id} (${why})`).join('; '))
+    demoteToWatch(board.filter(b => stale.has(b.id)), new Set())
+  }
   const actionableLongs = board.filter(b => !b.shadow && !b.watchOnly && b.side === 'long')
   const longTrades = pickDiverseSide(actionableLongs, 'long', 3, 'trade')
   demoteToWatch(actionableLongs, new Set(longTrades.map(t => t.id)))
@@ -3782,7 +3820,10 @@ export async function buildBoard(
         // goes unspent, which is what an experiment slot does when the day has
         // nothing worth testing.
         const shapeOk = c.side === 'long' ? stop < entry && target > entry : stop > entry && target < entry
-        if (!shapeOk) {
+        const gone = deps.latestQuote ? staleReason({ sym: c.sym, side: c.side, entry, stop, target }, candleMap.get(c.sym), await deps.latestQuote(c.sym).catch(() => null), nowSec) : null
+        if (gone) {
+          console.log(`WILDCARD: ${c.sym} ${c.side} declined — ${gone}`)
+        } else if (!shapeOk) {
           console.log(`WILDCARD: ${c.sym} ${c.side} declined — degenerate levels (entry ${entry}, stop ${stop}, target ${target})`)
         } else {
           const { thesis, falsifier } = wildcardThesis({ sym: c.sym, side: c.side, stop, hypothesis: selection.hypothesis })
@@ -4159,7 +4200,7 @@ export async function buildBoard(
   // …and the two published collections, assembled LAST so the experiment is in
   // both: the board the reader sees, and the ledger that will grade it.
   const live = [...liveCalls, ...nearMissRows]
-  const final = [...liveCalls, ...shadows] // the LEDGER — near misses are board-only
+  const final = [...liveCalls.filter(p => !p.staleReason), ...shadows] // the LEDGER — near misses, and rows whose price had gone, are board-only
 
   // Company names ride the published rows so the board, ledger, open book and
   // paper all print "SOC — Sable Offshore" without their own enrichment pass.
@@ -4392,6 +4433,7 @@ export async function buildBoard(
     date: today,
     generatedAt: nowSec,
     regime,
+    breadthPct: breadth, // so the light can be worked out the same way when a list is missing (marketLight.ts)
     board: live,
     // additive + optional: why a side carries nothing tradeable, when one doesn't
     emptySides: Object.keys(shownEmptySides).length ? shownEmptySides : undefined,

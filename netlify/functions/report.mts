@@ -4,11 +4,15 @@ import { sendTelegram } from './lib/telegram'
 import { scopedToken } from './lib/auth'
 import type { AppConfig } from '../../shared/config'
 import { CANONICAL_SITE } from './lib/site'
+import { cleanSavedHtml } from './lib/plainText'
+import { restyleEdition } from './lib/paperStyle'
 
 const MAX_BYTES = 800_000
 
-// Update the publisher address on saved editions without rewriting their research.
-const currentReportHtml = (html: string) => html.replaceAll('streetsignal.netlify.app/report', `${new URL(CANONICAL_SITE).host}/report`)
+// Update the publisher address on saved editions without rewriting their
+// research, drop the formatting codes a model left in the text, and set them
+// in the paper's present style.
+const currentReportHtml = (html: string) => restyleEdition(cleanSavedHtml(html.replaceAll('streetsignal.netlify.app/report', `${new URL(CANONICAL_SITE).host}/report`)))
 
 const page = (status: number, body: string, downloadName?: string) =>
   new Response(currentReportHtml(body), {
@@ -179,6 +183,7 @@ export async function routeReport(
         /* not an envelope — bodyText is the HTML itself */
       }
     }
+    html = cleanSavedHtml(html) // one clean copy for the archive, the email and the PDF
     const at = Math.floor(Date.now() / 1000)
     const { loadDailyBrief } = await import('./lib/dailyBrief')
     const brief = await loadDailyBrief(store, 'morning', at, print?.calendar)

@@ -1,9 +1,10 @@
 // NYSE full-closure calendar, computed rather than hardcoded — a year list
 // goes stale the day nobody remembers to extend it. Early closes (half days)
-// are deliberately out of scope: the engine only cares about daily closes,
-// and a half day still produces one.
+// are answered separately (`isUsEarlyClose`): a half day still produces a daily
+// close, so the engine treats it as an ordinary session, while anything that
+// asks "is it open right now" has to know the bell rings at 13:00.
 
-interface Ymd { y: number; m: number; d: number } // m is 0-indexed (JS Date convention)
+export interface Ymd { y: number; m: number; d: number } // m is 0-indexed (JS Date convention)
 
 const pad2 = (n: number) => String(n).padStart(2, '0')
 const toIso = ({ y, m, d }: Ymd) => `${y}-${pad2(m + 1)}-${pad2(d)}`
@@ -43,7 +44,7 @@ const observed = (y: number, m: number, d: number): Ymd => {
 
 // Meeus/Jones/Butcher Gregorian computus — the standard closed-form Easter
 // Sunday algorithm, valid for any Gregorian year.
-const easterSunday = (y: number): Ymd => {
+export const easterSunday = (y: number): Ymd => {
   const a = y % 19
   const b = Math.floor(y / 100)
   const c = y % 100
@@ -62,12 +63,12 @@ const easterSunday = (y: number): Ymd => {
   return normalize(y, month - 1, day)
 }
 
-// All NYSE full closures whose NOMINAL date falls in year `y`. Observed-shift
-// can push a result into the adjacent year (a Jan 1 that falls on Saturday is
-// observed the preceding Dec 31), which is why callers scan y-1..y+1 rather
-// than trusting a single year's list to be self-contained.
+// All NYSE full closures whose NOMINAL date falls in year `y`. Callers
+// scan y-1..y+1, so no year's list has to be self-contained.
 const holidaysForYear = (y: number): Ymd[] => [
-  observed(y, 0, 1), // New Year's Day
+  // New Year's Day on a Saturday is NOT moved back: the exchange trades on
+  // 31 December, the last day of the financial year (it did in 2021).
+  ...(weekdayOf({ y, m: 0, d: 1 }) === 6 ? [] : [observed(y, 0, 1)]),
   nthWeekday(y, 0, 1, 3), // MLK Day — 3rd Monday of January
   nthWeekday(y, 1, 1, 3), // Washington's Birthday — 3rd Monday of February
   addDays(easterSunday(y), -2), // Good Friday
@@ -84,8 +85,19 @@ const holidaysForYear = (y: number): Ymd[] => [
 export function isUsMarketHoliday(isoDate: string): boolean {
   const year = Number(isoDate.slice(0, 4))
   if (!Number.isFinite(year)) return false
-  // ±1 year covers the only cross-year case (New Year's Day observed on the
-  // preceding Dec 31) without hardcoding which holiday can do it.
+  // ±1 year covers a date observed across a year end, whichever holiday it is.
   const dates = [year - 1, year, year + 1].flatMap(holidaysForYear).map(toIso)
   return dates.includes(isoDate)
+}
+
+/** Is `isoDate` a 13:00 New York close? Three a year at most: the day after
+ * Thanksgiving, 24 December, and 3 July — each only when it is an ordinary
+ * trading day (3 July 2026 is itself the observed holiday, so it is not one). */
+export function isUsEarlyClose(isoDate: string): boolean {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  if (!y || !m || !d) return false
+  const dow = weekdayOf({ y, m: m - 1, d })
+  if (dow === 0 || dow === 6 || isUsMarketHoliday(isoDate)) return false
+  if (isoDate === toIso(addDays(nthWeekday(y, 10, 4, 4), 1))) return true
+  return isoDate.endsWith('-12-24') || isoDate.endsWith('-07-03')
 }

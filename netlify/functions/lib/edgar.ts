@@ -15,7 +15,10 @@ const UA = { 'User-Agent': 'MomentumBoard research inayatc2002@gmail.com' }
 // purpose — thousand-position pod books are diff noise, not conviction.
 export const FUNDS = [
   { cik: '0001067983', name: 'Berkshire Hathaway' },
-  { cik: '0001336528', name: 'Pershing Square' },
+  // Since August 2026 the old filer (0001336528) sends in only a notice that its
+  // holdings are reported by the listed parent, Pershing Square Inc. Checked on
+  // data.sec.gov on 2026-12-26: full reports every quarter since June 2025.
+  { cik: '0002026053', name: 'Pershing Square' },
   { cik: '0001649339', name: 'Scion Asset Management' },
   { cik: '0001536411', name: 'Duquesne Family Office' },
   { cik: '0001061768', name: 'Baupost Group' },
@@ -30,6 +33,10 @@ export const FUNDS = [
   { cik: '0001791786', name: 'Elliott Management' },
   { cik: '0001569205', name: 'Fundsmith (Terry Smith)' },
 ]
+
+/** A listed fund house reports its own shares too. That is not something it
+ * picked, and it would read as its largest new buy. By filer, normalised name. */
+const OWN_SHARES: Record<string, string> = { '0002026053': 'PERSHING SQUARE' }
 
 export interface Holding {
   issuer: string
@@ -129,7 +136,7 @@ export async function fetchFundMoves(cik: string, name: string, fetchFn: typeof 
       if (!res.ok) throw new Error(`13F information table HTTP ${res.status}`)
       const holdings = parseInfoTable(await res.text())
       if (!holdings.length) throw new Error('13F equity holdings unavailable')
-      return holdings
+      return holdings.filter(h => normIssuer(h.issuer) !== OWN_SHARES[cik])
     }
 
     const [current, prior] = await Promise.all([holdingsFor(idx[0]), holdingsFor(idx[1])])
@@ -156,12 +163,34 @@ export async function fetchAllFundMoves(fetchFn: typeof fetch = fetch): Promise<
  * no cache before — this is the one referenced by the engine dep. */
 export async function cachedFundMoves(fetchFn: typeof fetch = fetch): Promise<FundMoves[]> {
   const { getCached, setCached } = await import('./cache')
-  const KEY = 'edgar:fund-moves:v4' // Exclude options/debt and require both comparable filings.
+  const KEY = 'edgar:fund-moves:v5' // v5: Pershing Square's current filer. v4: no options/debt, both comparable filings required.
   const hit = await getCached<FundMoves[]>(KEY)
   if (hit) return hit
   const moves = await fetchAllFundMoves(fetchFn)
-  if (moves.length) await setCached(KEY, moves, 12 * 3600)
+  if (moves.length) {
+    await setCached(KEY, moves, 12 * 3600)
+    try {
+      const { appStore } = await import('./storeProvider')
+      await keepFundMoves(appStore, moves, Math.floor(Date.now() / 1000))
+    } catch (e) {
+      console.warn('EDGAR: could not keep the fund list for the page —', e instanceof Error ? e.message : e)
+    }
+  }
   return moves
+}
+
+/** THE PAGE'S COPY. A reader's request may make fifty downloads and fifteen funds
+ * need about seventy-five, the likely reason the page's list of 26 December held
+ * only two. The morning run has no such limit: it keeps the whole list here, and
+ * a fund that could not be read today keeps what was last known of it. */
+export const FUND_MOVES_KEY = 'fund-moves'
+
+export async function keepFundMoves(store: { read<T>(key: string): Promise<T | null>; write(key: string, value: unknown): Promise<void> }, moves: FundMoves[], nowSec: number): Promise<void> {
+  const kept = (await store.read<{ funds?: FundMoves[] }>(FUND_MOVES_KEY))?.funds ?? []
+  const today = new Set(moves.map(m => m.fund))
+  const tracked = new Set(FUNDS.map(f => f.name))
+  const funds = [...moves, ...kept.filter(m => !today.has(m.fund) && tracked.has(m.fund))].sort((a, b) => b.filedAt.localeCompare(a.filedAt))
+  await store.write(FUND_MOVES_KEY, { at: nowSec, funds })
 }
 
 // ---- 13F issuer-name → roster-ticker matching ----

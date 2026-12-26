@@ -66,26 +66,26 @@
   gap: 4px 8px;
 }
 .v2 .stt-chan {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text);
 }
 .v2 .stt-at {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-dim);
 }
 /* HOW THE FACTS WERE OBTAINED, as quietly as that fact deserves: it qualifies
    everything else on the card, and it is not itself news */
 .v2 .stt-via {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-dim);
   opacity: 0.7;
 }
 .v2 a.stt-video-title {
   display: block;
   margin-top: 3px;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--text);
@@ -107,7 +107,7 @@
   color: var(--text-dim);
 }
 .v2 .stt-theme {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-dim);
   opacity: 0.8;
 }
@@ -125,7 +125,7 @@
   margin: 0;
   padding-left: 12px;
   border-left: 2px solid var(--accent);
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.5;
   color: var(--text);
   white-space: pre-wrap;
@@ -137,7 +137,7 @@
   gap: 4px 8px;
   margin-top: 8px;
   padding-left: 14px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-dim);
 }
 .v2 a.stt-read-title {
@@ -179,17 +179,17 @@
 
 .v2 .cloud-status-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .v2 .cloud-status-title > div { display: flex; flex-direction: column; gap: 6px; }
-.v2 .cloud-status-title strong { font-size: 15px; color: var(--text); }
-.v2 .cloud-status-title span { font-size: 11px; }
+.v2 .cloud-status-title strong { font-size: 16px; color: var(--text); }
+.v2 .cloud-status-title span { font-size: 13px; }
 .v2 .cloud-state { background: var(--surface-2); color: var(--accent); border-radius: 8px; padding: 7px 9px; }
 .v2 .cloud-allowance { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
 .v2 .cloud-allowance > div { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: var(--surface-2); min-width: 0; }
-.v2 .cloud-allowance span { font-size: 11px; }
+.v2 .cloud-allowance span { font-size: 13px; }
 .v2 .cloud-allowance strong { font-size: 23px; color: var(--text); font-variant-numeric: tabular-nums; font-weight: 650; }
-.v2 .cloud-allowance small { font-size: 11px; font-weight: 400; color: var(--text-dim); }
+.v2 .cloud-allowance small { font-size: 13px; font-weight: 400; color: var(--text-dim); }
 .v2 .cloud-allowance progress { display: block; width: 100%; height: 5px; accent-color: var(--accent); border: 0; border-radius: 5px; overflow: hidden; }
 .v2 .cloud-allowance progress::-webkit-progress-bar { background: var(--border); }
 .v2 .cloud-allowance progress::-webkit-progress-value { background: var(--accent); }
-.v2 .cloud-counts { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; }
+.v2 .cloud-counts { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; }
 .v2 .cloud-counts strong { color: var(--text); }
-.v2 .cloud-processing a { color: var(--accent); font-size: 12px; line-height: 1.6; text-underline-offset: 3px; }
+.v2 .cloud-processing a { color: var(--accent); font-size: 13.5px; line-height: 1.6; text-underline-offset: 3px; }

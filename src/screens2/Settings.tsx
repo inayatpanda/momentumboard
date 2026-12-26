@@ -37,10 +37,7 @@ export default function Settings() {
         </>
       )}
 
-      <section className="menu-group">
-        <div className="menu-title">App</div>
-        <InstallRow />
-      </section>
+      <InstallRow group />
     </div>
   )
 }

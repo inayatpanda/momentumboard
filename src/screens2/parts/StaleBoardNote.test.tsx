@@ -9,12 +9,12 @@ const at = (iso: string) => Date.parse(iso)
 
 describe('staleBoardLine', () => {
   it('names the day a weekend reader is actually looking at', () => {
-    expect(staleBoardLine('2026-08-14', at('2026-08-15T09:00:00Z'))).toBe("Friday's board (14 Aug) — the engine publishes on weekday mornings.")
-    expect(staleBoardLine('2026-08-14', at('2026-08-16T18:00:00Z'))).toBe("Friday's board (14 Aug) — the engine publishes on weekday mornings.")
+    expect(staleBoardLine('2026-08-14', at('2026-08-15T09:00:00Z'))).toBe('From Friday 14 Aug. New ideas come on weekday mornings.')
+    expect(staleBoardLine('2026-08-14', at('2026-08-16T18:00:00Z'))).toBe('From Friday 14 Aug. New ideas come on weekday mornings.')
   })
 
   it('still says so on a Monday before the run has published', () => {
-    expect(staleBoardLine('2026-08-14', at('2026-08-17T06:00:00Z'))).toBe("Friday's board (14 Aug) — the engine publishes on weekday mornings.")
+    expect(staleBoardLine('2026-08-14', at('2026-08-17T06:00:00Z'))).toBe('From Friday 14 Aug. New ideas come on weekday mornings.')
   })
 
   it('says nothing at all about a board struck today', () => {
@@ -24,11 +24,11 @@ describe('staleBoardLine', () => {
 
   it('uses the LONDON day, so a board goes stale at London midnight, not UTC’s', () => {
     // 23:30 UTC in August is 00:30 the next day in London — the board is now yesterday's
-    expect(staleBoardLine('2026-08-17', at('2026-08-17T23:30:00Z'))).toBe("Monday's board (17 Aug) — the engine publishes on weekday mornings.")
+    expect(staleBoardLine('2026-08-17', at('2026-08-17T23:30:00Z'))).toBe('From Monday 17 Aug. New ideas come on weekday mornings.')
   })
 
   it('carries the year when the board is from a different one', () => {
-    expect(staleBoardLine('2025-12-31', at('2026-01-02T09:00:00Z'))).toBe("Wednesday's board (31 Dec 2025) — the engine publishes on weekday mornings.")
+    expect(staleBoardLine('2025-12-31', at('2026-01-02T09:00:00Z'))).toBe('From Wednesday 31 Dec 2025. New ideas come on weekday mornings.')
   })
 
   it('says nothing for a missing, malformed or future-dated board', () => {
@@ -42,7 +42,7 @@ describe('staleBoardLine', () => {
 describe('StaleBoardNote', () => {
   it('renders the line, dim, when the board is not today’s', () => {
     render(<StaleBoardNote date="2026-08-14" now={at('2026-08-15T09:00:00Z')} />)
-    const el = screen.getByText(/Friday's board \(14 Aug\)/)
+    const el = screen.getByText(/From Friday 14 Aug/)
     expect(el).toHaveClass('stale-board')
   })
 

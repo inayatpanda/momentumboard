@@ -1,6 +1,7 @@
 import type { Context } from '@netlify/functions'
 import { validateConfig, type AppConfig } from '../../shared/config'
 import { appStore as blobAppStore, type AppStore } from './lib/storeProvider'
+import { projectDossiers } from './lib/eventDossier'
 import { authenticate } from './lib/auth'
 
 const json = (status: number, body: unknown) =>
@@ -55,7 +56,7 @@ export async function routeConfig(
       for (const d of index ?? []) if (d.startsWith(month)) (days[d] = days[d] ?? {}).r = true
       for (const d of picksHistory ?? []) if (d.date.startsWith(month)) { days[d.date] = days[d.date] ?? {}; days[d.date].p = d.picks.length }
       for (const h of history ?? []) bump(new Date(h.at * 1000).toISOString().slice(0, 10), 'a')
-      for (const e of dossiers ?? []) bump(new Date(e.at * 1000).toISOString().slice(0, 10), 'e')
+      for (const e of projectDossiers(dossiers)) bump(new Date(e.at * 1000).toISOString().slice(0, 10), 'e')
       return json(200, { ok: true, data: days })
     }
     if (url.searchParams.get('view') === 'day') {
@@ -81,7 +82,7 @@ export async function routeConfig(
           regime: dayPicks?.regime ?? null,
           picks: dayPicks?.picks ?? [],
           alerts: (history ?? []).filter(h => inDay(h.at)).slice(-30),
-          events: (dossiers ?? []).filter(e => inDay(e.at)).map(e => ({ kind: e.kind, name: e.name, assessment: e.assessment.slice(0, 400), at: e.at })),
+          events: projectDossiers(dossiers).filter(e => inDay(e.at)).map(e => ({ kind: e.kind, name: e.name, assessment: e.assessment.slice(0, 400), at: e.at })),
           videos: (videos ?? []).filter(v => inDay(v.at)).map(v => ({ title: v.title, channel: v.channel, url: v.url })),
         },
       })
@@ -100,7 +101,7 @@ export async function routeConfig(
     }
     if (url.searchParams.get('view') === 'events') {
       const dossiers = (await store.read<unknown[]>('event-dossiers')) ?? []
-      return json(200, { ok: true, data: dossiers.slice(-5).reverse() })
+      return json(200, { ok: true, data: projectDossiers(dossiers).slice(-5).reverse() })
     }
     if (url.searchParams.get('view') === 'trending') {
       const [current, timeline] = await Promise.all([store.read('trending'), store.read('trending-timeline')])

@@ -71,8 +71,10 @@ export function gradeSocialRecord(record: SocialOutcomeRecord, candles: Candle[]
 export function summarizeSocialOutcomes(records: SocialOutcomeRecord[]): SocialLearningSummary {
   const channels = new Map<string, { channel: string; n: number; hits: number; total: number }>()
   const independent = records.filter(r => r.id === r.campaignId && r.app)
+  // The first records carried a channel's name only. Same name, same channel.
+  const idOf = new Map(records.filter(r => r.channelId).map(r => [r.channel, r.channelId!]))
   for (const r of independent) {
-    const key = r.channelId ?? r.channel, c = channels.get(key) ?? { channel: r.channel, n: 0, hits: 0, total: 0 }
+    const key = r.channelId ?? idOf.get(r.channel) ?? r.channel, c = channels.get(key) ?? { channel: r.channel, n: 0, hits: 0, total: 0 }
     c.n++; c.hits += Number(r.app!.excessPct > 0); c.total += r.app!.excessPct; channels.set(key, c)
   }
   return { version: SOCIAL_OUTCOME_VERSION, mode: 'shadow', pending: records.filter(r => !r.app).length, completed: records.filter(r => r.app).length,

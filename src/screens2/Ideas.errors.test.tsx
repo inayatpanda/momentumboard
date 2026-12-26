@@ -4,7 +4,7 @@ import { Router } from 'wouter'
 import { memoryLocation } from 'wouter/memory-location'
 import { db } from '../lib/db'
 import { getBoardSlice, type BoardSlice } from '../lib/apiViews'
-import Today from './Today'
+import Ideas from './Ideas'
 
 vi.mock('../lib/apiViews', async importOriginal => ({
   ...await importOriginal<typeof import('../lib/apiViews')>(),
@@ -27,21 +27,21 @@ beforeEach(async () => {
 describe('Today request failures', () => {
   it('replaces a failed cold load with an explanation and a working retry', async () => {
     vi.mocked(getBoardSlice).mockRejectedValue(new Error('Service temporarily unavailable'))
-    const { container } = render(<Router hook={memoryLocation().hook}><Today /></Router>)
-    expect(await screen.findByRole('alert')).toHaveTextContent("Today's board could not load.")
+    const { container } = render(<Router hook={memoryLocation().hook}><Ideas /></Router>)
+    expect(await screen.findByRole('alert', { name: 'Board refresh failed' })).toHaveTextContent("Today's board could not load.")
     expect(container.querySelector('.skeleton')).toBeNull()
     vi.mocked(getBoardSlice).mockResolvedValue(emptyBoard)
     fireEvent.click(screen.getByRole('button', { name: 'Retry board' }))
     await screen.findByLabelText('Decision cockpit')
-    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('alert', { name: 'Board refresh failed' })).not.toBeInTheDocument())
     expect(getBoardSlice).toHaveBeenCalled()
   })
 
   it('labels the saved board when a background refresh fails', async () => {
     await db.slices.put({ key: 'board', data: emptyBoard, fetchedAt: Date.now() - 200_000 })
     vi.mocked(getBoardSlice).mockRejectedValue(new Error('Service temporarily unavailable'))
-    render(<Router hook={memoryLocation().hook}><Today /></Router>)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Showing the saved board.')
+    render(<Router hook={memoryLocation().hook}><Ideas /></Router>)
+    expect(await screen.findByRole('alert', { name: 'Board refresh failed' })).toHaveTextContent('Showing the saved board.')
     expect(screen.getByLabelText('Decision cockpit')).toBeInTheDocument()
   })
 })

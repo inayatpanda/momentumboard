@@ -73,7 +73,6 @@ export function LeanPanel({
   const tilt = Math.round((0.5 + Math.abs(lean) * 0.12) * 100)
   // a ~50% tilt is a coin flip — call that "no clear", don't dress it as a side
   const flat = tilt <= 50
-  const direction = flat ? 'no clear' : lean >= 0 ? 'risk-on' : 'risk-off'
   const dirColor = flat ? 'var(--muted)' : lean >= 0 ? 'var(--green)' : 'var(--red)'
 
   // engine base hit-rate: Laplace-smoothed over every calibration bucket.
@@ -98,28 +97,27 @@ export function LeanPanel({
 
   return (
     <section className="card quant-hero">
-      <h3 className="section-title">Next-day lean</h3>
+      <h3 className="section-title">Today’s lean</h3>
       <p className="quant-hero-line" style={{ color: dirColor }}>
-        Next session: {direction} lean · ~{tilt}% tilt
+        {flat ? 'No clear lean' : lean >= 0 ? 'Leaning towards taking risk' : 'Leaning away from risk'}<span className="num"> · {tilt} in 100</span>
       </p>
 
       <div className="quant-comps">
-        <CompBar label="Regime" value={regimeScore} />
-        <CompBar label="Overnight tape" value={tapeScore} />
+        <CompBar label="US trend" value={regimeScore} />
+        <CompBar label="World markets" value={tapeScore} />
         <CompBar label="News tone" value={newsScore} />
         <CompBar label="Volatility" value={vixScore} />
       </div>
 
       <p className="empty-line quant-hero-note">
-        A probabilistic tilt from measurable inputs (regime, overnight tape, news tone, volatility) — not a forecast. Engine base hit-rate {baseRate}%
-        {gradeBar != null ? <> · grade bar {gradeBar}% — what an ordinary candidate does, and what A/B/C are measured against.</> : '.'}
+        This adds up four readings of the market now. It is not a forecast. The engine’s ideas have passed their test {baseRate} times in 100
+        {gradeBar != null ? <>; an ordinary stock does so {gradeBar} times in 100.</> : '.'}
       </p>
 
       {analogue && (
         <p className="empty-line quant-hero-analogue">
-          When {analogueSym ? `${analogueSym} ` : 'this '}last did this ({analogue.n} priors):{' '}
-          <span className="num">{signed(analogue.median5)}%</span> median @5d ·{' '}
-          <span className="num">{signed(analogue.median20)}%</span> median @20d
+          The last {analogue.n} times {analogueSym ?? 'this'} moved like this, the middle result was <span className="num">{signed(analogue.median5)}%</span> after five trading days and{' '}
+          <span className="num">{signed(analogue.median20)}%</span> after twenty.
         </p>
       )}
     </section>

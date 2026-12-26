@@ -241,6 +241,11 @@ describe('scanWindowAt — London-clock windows', () => {
     expect(scanWindowAt(Date.parse('2026-07-16T14:46:00Z'))).toBeNull() // 15:46 — past the slot
   })
 
+  it('never scans on a New York holiday (META was pushed on 25 December 2026)', () => {
+    expect(scanWindowAt(Date.parse('2026-12-25T15:30:00Z'))).toBeNull()
+    expect(scanWindowAt(Date.parse('2026-12-28T15:30:00Z'))).toBe('london-open') // shut in London, open in New York
+  })
+
   it('never scans at the weekend', () => {
     expect(scanWindowAt(Date.parse('2026-07-18T14:30:00Z'))).toBeNull() // Saturday
     expect(scanWindowAt(Date.parse('2026-07-19T18:30:00Z'))).toBeNull() // Sunday

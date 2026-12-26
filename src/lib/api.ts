@@ -443,7 +443,7 @@ export const getDayLedger = (date: string) =>
   }>(`/api/config?view=day&date=${date}`)
 
 export const getEventDossiers = () =>
-  apiGet<{ kind: 'shock' | 'stretch'; sym: string; name: string; movePct?: number; zScore?: number; rsi?: number; dir: string; price: number; assessment: string; at: number; analogues?: { n: number; median5: number; p75_5: number; median20: number; maxExt5: number } | null }[]>('/api/config?view=events')
+  apiGet<{ kind: 'shock' | 'stretch'; sym: string; name: string; movePct?: number; zScore?: number; rsi?: number; dir: string; price: number; assessment: string; at: number; analogues?: { n: number; median5: number; p75_5: number; median20: number; maxExt5: number } | null; cause?: string | null; sources?: { title: string; source: string | null; url: string; at: number }[]; verified?: boolean }[]>('/api/config?view=events')
 
 export const getSeasonality = (symbol: string) =>
   apiGet<{
@@ -591,7 +591,7 @@ export const getRunlog = () =>
   apiGet<{ at: number; events: number; sent: number; errors: string[] }[]>('/api/config?view=runlog')
 
 export const getAiRead = () =>
-  apiLlmGet<{ text?: string; provider?: string; at?: number; unconfigured?: boolean; empty?: boolean; llmKeySource?: LlmKeySource }>('/api/ai')
+  apiLlmGet<{ text?: string; provider?: string; at?: number; date?: string; unconfigured?: boolean; empty?: boolean; llmKeySource?: LlmKeySource }>('/api/ai')
 
 export const getNews = (symbol: string) =>
   apiGet<{ items: { title: string; url: string; publishedSec: number }[] }>(`/api/market?type=news&symbol=${encodeURIComponent(symbol)}`).then(d => d.items)
@@ -615,6 +615,8 @@ export interface EnginePrediction {
   sym: string
   name?: string // company display name stamped by the engine at publication
   side: 'long' | 'short'
+  /** Set by the server when the price has moved too far for the idea to stand. */
+  staleReason?: string
   composite: number
   probability: number
   provisional: boolean

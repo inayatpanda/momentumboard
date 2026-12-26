@@ -17,7 +17,10 @@ interface EvidenceRow {
 }
 
 const pct = (value: number) => `${Math.round(value * 100)}%`
-const pp = (value: number) => `${value >= 0 ? '+' : '−'}${Math.abs(Math.round(value * 100))}pp`
+const points = (value: number) => { const n = Math.round(value * 100); return n === 0 ? 'the same as' : `${Math.abs(n)} ${Math.abs(n) === 1 ? 'point' : 'points'} ${n > 0 ? 'better than' : 'worse than'}` }
+const MARKET_WORD: Record<string, string> = { green: 'rising market', amber: 'mixed market', red: 'falling market' }
+const marketWord = (regime: string) => MARKET_WORD[regime.toLowerCase()] ?? `${regime} market`
+const sideWord = (side: 'long' | 'short') => (side === 'long' ? 'Rise' : 'Fall')
 
 function wilson(hits: number, n: number): [number, number] {
   if (n <= 0) return [0, 0]
@@ -30,12 +33,12 @@ function wilson(hits: number, n: number): [number, number] {
 }
 
 function statusFor(row: EvidenceRow, baseline: number) {
-  if (row.n < 30) return { label: 'Early evidence', tone: 'early' }
-  if (row.low > baseline) return { label: 'Earned edge', tone: 'good' }
-  if (row.high < baseline) return { label: 'Below bar', tone: 'bad' }
-  if (row.lift >= 0.02) return { label: 'Promising', tone: 'watch' }
-  if (row.lift <= -0.02) return { label: 'Lagging', tone: 'bad' }
-  return { label: 'At baseline', tone: 'neutral' }
+  if (row.n < 30) return { label: 'Too early to say', tone: 'early' }
+  if (row.low > baseline) return { label: 'Better than ordinary', tone: 'good' }
+  if (row.high < baseline) return { label: 'Worse than ordinary', tone: 'bad' }
+  if (row.lift >= 0.02) return { label: 'Slightly better', tone: 'watch' }
+  if (row.lift <= -0.02) return { label: 'Slightly worse', tone: 'bad' }
+  return { label: 'No different', tone: 'neutral' }
 }
 
 function buildRows(buckets: Record<string, Bucket>, baseline: number): EvidenceRow[] {
@@ -90,7 +93,7 @@ export function CalibrationPlot({
     <div className="digest-section cal-evidence">
       <div className="cal-title-row">
         <h3 className="section-title" style={{ marginTop: 10 }}>
-          Evidence by market setup{seeded ? ' · seeded from 2y backtest' : ''}
+          Which ideas pass their test{seeded ? ', replaying two years' : ''}
         </h3>
         <span className="cal-method" title="95% Wilson interval; all conviction bands pooled within each direction and market regime">
           95% range
@@ -98,35 +101,35 @@ export function CalibrationPlot({
       </div>
 
       {rows.length === 0 ? (
-        <p className="empty-line" style={{ fontSize: 12 }}>
-          Not enough graded predictions yet — a setup needs at least five outcomes before it is shown.
+        <p className="empty-line">
+          Not enough marked ideas yet. A kind of idea needs at least five results before it is shown.
         </p>
       ) : (
         <>
           <div className="cal-summary" aria-label="Calibration evidence summary">
             <div className="cal-summary-stat">
-              <span className="cal-summary-label">Engine hit rate</span>
+              <span className="cal-summary-label">The app’s ideas</span>
               <strong className="num">{pct(pooled)}</strong>
-              <span>{totals.n.toLocaleString()} graded outcomes</span>
+              <span>{totals.n.toLocaleString()} marked</span>
             </div>
             <div className="cal-summary-stat">
-              <span className="cal-summary-label">Ordinary candidate</span>
+              <span className="cal-summary-label">An ordinary stock</span>
               <strong className="num">{hasMeasuredBase ? pct(baseline) : '—'}</strong>
-              <span>{hasMeasuredBase && pooledLift != null ? `${pp(pooledLift)} engine lift` : 'benchmark not measured'}</span>
+              <span>{hasMeasuredBase && pooledLift != null ? `the app is ${points(pooledLift)} this` : 'not measured'}</span>
             </div>
             {strongest && (
               <div className="cal-summary-stat cal-summary-best">
-                <span className="cal-summary-label">Best measured setup</span>
-                <strong>{strongest.side} · {strongest.regime} tape</strong>
-                <span>{pct(strongest.rate)} hit rate · {strongest.n.toLocaleString()} outcomes</span>
+                <span className="cal-summary-label">Best kind so far</span>
+                <strong>{sideWord(strongest.side)}, {marketWord(strongest.regime)}</strong>
+                <span>{pct(strongest.rate)} passed · {strongest.n.toLocaleString()} marked</span>
               </div>
             )}
           </div>
 
           <div className="cal-row-head" aria-hidden="true">
-            <span>Direction and tape</span>
-            <span>Historical result</span>
-            <span>Evidence</span>
+            <span>Kind of idea</span>
+            <span>How often it passed</span>
+            <span>Marked</span>
           </div>
           <div className="cal-rows">
             {rows.map(row => {
@@ -134,29 +137,29 @@ export function CalibrationPlot({
               return (
                 <article className="cal-row" key={row.key}>
                   <div className="cal-setup">
-                    <span className={`cal-side ${row.side}`}>{row.side}</span>
+                    <span className={`cal-side ${row.side}`}>{sideWord(row.side)}</span>
                     <div>
-                      <strong>{row.regime} tape</strong>
+                      <strong>{marketWord(row.regime)}</strong>
                       <span>{status.label}</span>
                     </div>
                   </div>
 
                   <div className="cal-result">
                     <div className="cal-result-top">
-                      <strong className="num">{pct(row.rate)} hit</strong>
-                      <span className={`cal-lift ${status.tone}`}>{hasMeasuredBase ? `${pp(row.lift)} vs bar` : 'pooled view'}</span>
+                      <strong className="num">{pct(row.rate)} passed</strong>
+                      <span className={`cal-lift ${status.tone}`}>{hasMeasuredBase ? `${points(row.lift)} ordinary` : 'no comparison'}</span>
                     </div>
-                    <div className="cal-track" aria-label={`${pct(row.rate)} hit rate; 95% range ${pct(row.low)} to ${pct(row.high)}`}>
+                    <div className="cal-track" aria-label={`${pct(row.rate)} passed; likely range ${pct(row.low)} to ${pct(row.high)}`}>
                       <span className="cal-range" style={{ left: `${row.low * 100}%`, width: `${Math.max(1, (row.high - row.low) * 100)}%` }} />
                       <span className="cal-rate" style={{ left: `${row.rate * 100}%` }} />
                       {hasMeasuredBase && <span className="cal-base" style={{ left: `${baseline * 100}%` }} />}
                     </div>
-                    <span className="cal-range-copy">likely range {pct(row.low)}–{pct(row.high)}</span>
+                    <span className="cal-range-copy">likely range {pct(row.low)} to {pct(row.high)}</span>
                   </div>
 
                   <div className="cal-sample">
-                    <strong className="num">n={row.n.toLocaleString()}</strong>
-                    <span>{row.n >= 100 ? 'strong sample' : row.n >= 30 ? 'usable sample' : 'small sample'}</span>
+                    <strong className="num">{row.n.toLocaleString()}</strong>
+                    <span>{row.n >= 100 ? 'plenty' : row.n >= 30 ? 'enough' : 'few'}</span>
                   </div>
                 </article>
               )
@@ -164,7 +167,7 @@ export function CalibrationPlot({
           </div>
 
           <p className="empty-line cal-footnote">
-            The line marks the ordinary-candidate bar; the dot is the observed hit rate and the shaded segment is its 95% range. This shows evidence, not a promise about the next trade.
+            The line marks an ordinary stock, the dot is how often the ideas passed, and the shaded part is the likely range (95%).{seeded ? ' Most of this comes from replaying the past, which flatters any method. Results shows how the live ideas did.' : ''}
           </p>
         </>
       )}

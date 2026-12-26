@@ -5,11 +5,11 @@
 import { useEffect, useState } from 'react'
 import { onInstallAvailable, promptInstall } from '../../lib/installPrompt'
 
-export function InstallRow() {
+export function InstallRow({ group = false }: { group?: boolean }) {
   const [available, setAvailable] = useState(false)
   useEffect(() => onInstallAvailable(setAvailable), [])
   if (!available) return null
-  return (
+  const row = (
     <button type="button" className="menu-row" onClick={() => void promptInstall()}>
       <span className="icon-tile green" aria-hidden="true">
         ⇩
@@ -21,4 +21,5 @@ export function InstallRow() {
       <span className="chev">›</span>
     </button>
   )
+  return group ? <section className="menu-group"><div className="menu-title">App</div>{row}</section> : row
 }

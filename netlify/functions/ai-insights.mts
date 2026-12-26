@@ -2,7 +2,9 @@ import type { Context } from '@netlify/functions'
 import { appStore as blobAppStore, type AppStore } from './lib/storeProvider'
 import { cachedQuote, cachedCandles } from './lib/marketCache'
 import { fetchNews } from './lib/news'
-import { detectSetups, regimeFromCandles } from '../../shared/setups'
+import { detectSetups } from '../../shared/setups'
+import { currentLight } from './lib/marketLight'
+import { DAILY_READ_KEY, DAILY_READ_MAX_AGE, type DailyRead } from './lib/dailyRead'
 import type { AppConfig } from '../../shared/config'
 import { DEVICE_LLM_HEADER, isGroqKeyShape, type LlmKeySource } from '../../shared/llmKey'
 
@@ -37,6 +39,13 @@ export async function routeAi(headers: Headers, env: Env, store: AppStore, llm: 
   if (!auth) return json(401, { ok: false, error: 'unauthorized' })
   const ns = auth.ns
 
+  // THE DAILY SUMMARY, for every reader (lib/dailyRead.ts, written by the morning
+  // job). A reader with a key of their own still gets a read of their own list
+  // below; everyone else, the owner included, is given this one.
+  const nowSec = Math.floor(Date.now() / 1000)
+  const shared = await store.read<DailyRead>(DAILY_READ_KEY)
+  const daily = shared?.text && shared.date && nowSec - shared.at < DAILY_READ_MAX_AGE ? shared : null
+
   // The owner's keys live in server env; licensees bring their own (strict: no
   // fallback to ours). The reader's DEVICE key wins — it rides the same header
   // market-data.mts honours — and the old server-stored blob stays readable
@@ -51,10 +60,12 @@ export async function routeAi(headers: Headers, env: Env, store: AppStore, llm: 
       llmKeySource = 'device'
     } else {
       const creds = await store.read<{ groqKey?: string }>(`${ns}llm`)
-      if (!creds?.groqKey) return json(200, { ok: true, data: { unconfigured: true, byok: true } })
+      if (!creds?.groqKey) return json(200, { ok: true, data: daily ?? { unconfigured: true, byok: true } })
       llmEnv = { GROQ_API_KEY: creds.groqKey, strict: true }
       llmKeySource = 'server'
     }
+  } else if (daily) {
+    return json(200, { ok: true, data: daily })
   } else if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY && !process.env.OPENAI_API_KEY && !process.env.ANTHROPIC_API_KEY) {
     return json(200, { ok: true, data: { unconfigured: true } })
   }
@@ -64,11 +75,10 @@ export async function routeAi(headers: Headers, env: Env, store: AppStore, llm: 
   const keyHint = llmKeySource === 'server' ? { llmKeySource: 'server' as const } : {}
 
   const cached = await store.read<{ text: string; provider: string; at: number }>(`${ns}ai-read`)
-  const nowSec = Math.floor(Date.now() / 1000)
   if (cached && nowSec - cached.at < CACHE_SEC) return json(200, { ok: true, data: { ...cached, ...keyHint } })
 
   const cfg = await store.read<AppConfig>(`${ns}config`)
-  if (!cfg?.watchlist?.length) return json(200, { ok: true, data: { empty: true } })
+  if (!cfg?.watchlist?.length) return json(200, { ok: true, data: daily ?? { empty: true } })
 
   const symbols = cfg.watchlist.map(w => w.symbol)
   const [tickerLines, spy, qqq, news] = await Promise.all([
@@ -83,7 +93,7 @@ export async function routeAi(headers: Headers, env: Env, store: AppStore, llm: 
     cachedCandles('QQQ'),
     fetchNews(symbols, env.FINNHUB_API_KEY ?? '', nowSec).catch(() => []),
   ])
-  const regime = spy && qqq ? regimeFromCandles(spy, qqq) : 'unknown'
+  const regime = await currentLight(store, spy, qqq, nowSec)
 
   const prompt = `You are a blunt, sceptical swing-trading analyst. Reader: UK retail, £${cfg.capital} capital, prefers confirmed reversals, 2-3 positions max.
 Market regime: ${regime} (from SPY/QQQ vs 20/50-day structure).
@@ -98,6 +108,7 @@ In 150-200 words: what genuinely stands out today, which watchlist setups (if an
     await store.write(`${ns}ai-read`, data)
     return json(200, { ok: true, data: { ...data, ...keyHint } })
   } catch (e) {
+    if (daily) return json(200, { ok: true, data: daily }) // their own key failed: the shared summary still stands
     return json(502, { ok: false, error: String(e) })
   }
 }

@@ -196,3 +196,16 @@ describe('flushBatch (Europe/London boundaries 07:00 / 14:30 / 21:00)', () => {
     expect(flushBatch(state, at(9, 0)).digest).toBeNull() // 10:00 London, next boundary is 14:30
   })
 })
+
+describe('days with nothing new to read', () => {
+  it('does not announce setups or RSI again on a holiday, or when the bars did not arrive', () => {
+    // 25 December 2026: SPY's "Breakout watch" went out nine times
+    let out = evaluateAlerts(cfg(), input({ tickers: [snap({ setups: ['breakoutWatch'], rsi: 50 })] }), emptyAlertState())
+    expect(out.events).toHaveLength(1)
+    out = evaluateAlerts(cfg(), input({ tickers: [snap({ setups: [], rsi: null, marketOpen: false, noNewBars: true })] }), out.state)
+    out = evaluateAlerts(cfg(), input({ tickers: [snap({ setups: ['breakoutWatch'], rsi: 75, marketOpen: false, noNewBars: true })] }), out.state)
+    expect(out.events).toHaveLength(0)
+    out = evaluateAlerts(cfg(), input({ tickers: [snap({ setups: ['breakoutWatch'] })] }), out.state)
+    expect(out.events).toHaveLength(0) // still the same setup when the market reopens
+  })
+})

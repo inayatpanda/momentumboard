@@ -9,7 +9,7 @@ import { evaluateAlerts, flushBatch, emptyAlertState, type AlertState, type Stop
 import type { AppConfig } from '../../shared/config'
 import type { Prediction } from '../../shared/engine/types'
 import { avgDailyVolume, relativeVolume, sessionElapsedFraction, isMarketOpen } from '../../shared/rvol'
-import { regimeFromCandles } from '../../shared/setups'
+import { currentLight } from './lib/marketLight'
 import { exchangeFor } from '../../shared/symbols'
 import { buildSnapshots } from './lib/snapshots'
 import type { FlagCandidate, IntradayFlagsBlob } from './lib/intradayFlags'
@@ -66,7 +66,8 @@ export default async (req: Request) => {
   // but deliver nothing, or the first configured run would blast 30+ messages.
   const seeding = state.seenItems.length === 0 && state.lastBatchAt === 0 && Object.keys(state.lastSetups).length === 0
 
-  const regime = spy && qqq ? regimeFromCandles(spy, qqq) : null
+  const light = await currentLight(store, spy, qqq, nowSec)
+  const regime = light === 'unknown' ? null : light
   const { events, state: afterEval, freshNews } = evaluateAlerts(
     { rules: cfg.rules, watchlist: symbols },
     { tickers: snapshots, regime, news, videos, nowSec, positions },

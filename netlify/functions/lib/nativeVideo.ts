@@ -3,6 +3,7 @@ import { SOCIAL_EVIDENCE_VERSION, normaliseEvidence } from '../../../shared/soci
 import { parseExtract, type VideoExtract } from './videoTrends'
 import { acquireLease, releaseLease, type AppStore } from './storeProvider'
 import type { InboxVideo } from './videoTranscriptStore'
+import { registerExtractOutcomes } from './socialLedger'
 
 export const NATIVE_VIDEO_MODEL = 'gemini-3.5-flash-lite'
 export const NATIVE_VIDEO_LIMIT_SEC = 1200
@@ -131,8 +132,18 @@ export async function publishNativeDraft(store: AppStore, draft: NativeVideoDraf
   return publishFreeVideoExtract(store, extract, now)
 }
 
-/** Shared publication for the free worker's caption and direct-video paths. */
+/** Shared publication for the free worker's caption and direct-video paths.
+ * Once the claims are in the app they join the outcome record. A failure there
+ * never undoes or repeats a publication: the daily run picks up what was missed. */
 export async function publishFreeVideoExtract(store: AppStore, extract: VideoExtract, now: number): Promise<'published' | 'already'> {
+  const publication = await publishExtract(store, extract, now)
+  if (publication === 'published') {
+    await registerExtractOutcomes(store, extract).catch(e => console.warn('SOCIAL: published, outcome record left for the daily run —', e instanceof Error ? e.message : e))
+  }
+  return publication
+}
+
+async function publishExtract(store: AppStore, extract: VideoExtract, now: number): Promise<'published' | 'already'> {
   const video = extract
   const key = `video-extract:v1:${videoKey(video.url)}`
   const lock = 'lease:video-extract-publish'

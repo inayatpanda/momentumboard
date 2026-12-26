@@ -24,7 +24,7 @@
 
 import { useEffect, useState } from 'react'
 import { exchangeOpenNow, utcIsoDate } from '../../lib/marketClock'
-import { sessionUtcHours } from '../../../shared/rvol'
+import { sessionUtcHoursOn } from '../../../shared/rvol'
 import { isUsMarketHoliday } from '../../../shared/usMarketHolidays'
 
 /** Past this gap the countdown stops being useful — nobody reads "opens in
@@ -63,10 +63,10 @@ function nextOpen(now: Date, nowMs: number): number {
   for (let i = 0; i < 14; i++) {
     if (!isTradingDay(now, i)) continue
     const day = instantAt(now, 12, i)
-    const open = instantAt(now, sessionUtcHours('US', day / 1000).open, i)
+    const open = instantAt(now, sessionUtcHoursOn('US', day / 1000).open, i)
     if (open > nowMs) return open
   }
-  return instantAt(now, sessionUtcHours('US', instantAt(now, 12, 14) / 1000).open, 14)
+  return instantAt(now, sessionUtcHoursOn('US', instantAt(now, 12, 14) / 1000).open, 14)
 }
 
 const humanGap = (ms: number): string => {
@@ -83,7 +83,7 @@ export function usSessionRead(nowMs: number, timeZone?: string): SessionRead {
   const dow = now.getUTCDay()
   const weekend = dow === 0 || dow === 6
   const holiday = !weekend && isUsMarketHoliday(utcIsoDate(now))
-  const closeAt = instantAt(now, sessionUtcHours('US', nowMs / 1000).close)
+  const closeAt = instantAt(now, sessionUtcHoursOn('US', nowMs / 1000).close)
   // `exchangeOpenNow` carries the holiday check, which `isMarketOpen` does not:
   // 15:00 UTC on Thanksgiving is mid-session by the clock alone.
   if (exchangeOpenNow('US', nowMs)) {

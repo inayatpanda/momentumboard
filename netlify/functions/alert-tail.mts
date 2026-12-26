@@ -1,6 +1,7 @@
 import { appendSocialDisplay } from './lib/socialPublish'
 import { enqueueSocialJobs } from './lib/socialJobs'
 import type { Config } from '@netlify/functions'
+import { fetchYahooChart } from './lib/yahoo'
 import { cachedCandles, cachedQuote } from './lib/marketCache'
 import { appStore as blobAppStore } from './lib/storeProvider'
 import { buildSnapshots } from './lib/snapshots'
@@ -116,13 +117,27 @@ export default async (req: Request) => {
 
   // macro SHOCK sentinel: oil/gold/VIX/dollar/natgas one-day shocks and stretches
   try {
-    const { MACRO_ASSETS, detectShock, detectStretch } = await import('./lib/macroEvents')
+    const { MACRO_ASSETS, detectShock, detectStretch, confirmShock, lastBarDate } = await import('./lib/macroEvents')
     const dossiers: { kind: 'dossier'; body: unknown }[] = []
     for (const asset of MACRO_ASSETS) {
       const candles = await cachedCandles(asset.sym)
-      if (!candles) continue
+      if (!candles?.length) continue
       const today = new Date(nowSec * 1000).toISOString().slice(0, 10)
-      const shock = detectShock(asset, candles)
+      // a weekend, a holiday, or simply before the open: the last bar is an old
+      // session's, which was announced on its own day
+      if (lastBarDate(candles) !== today) continue
+      const shockKey = `shock:${asset.sym}:${today}`
+      const rollKey = `roll:${asset.sym}:${today}`
+      // …and a future has to have moved on its own contract, not by the feed
+      // switching to the next month. Asked once a day, and only when it matters.
+      let shock = fired.includes(rollKey) ? null : detectShock(asset, candles)
+      if (shock && !fired.includes(shockKey)) {
+        shock = await confirmShock(asset, shock, candles[candles.length - 1].c, nowSec, async s => (await fetchYahooChart(s, '1mo')).candles)
+        if (!shock) {
+          fired.push(rollKey)
+          firedDirty = true
+        }
+      }
       const stretch = detectStretch(asset, candles)
       const isoWeek = `${new Date(nowSec * 1000).getUTCFullYear()}-w${Math.ceil(new Date(nowSec * 1000).getUTCDate() / 7)}${new Date(nowSec * 1000).getUTCMonth()}`
       const fire = async (evt: object, key: string, ping: string) => {
@@ -132,8 +147,8 @@ export default async (req: Request) => {
         await deliver(ping)
         dossiers.push({ kind: 'dossier', body: evt })
       }
-      if (shock) await fire(shock, `shock:${asset.sym}:${today}`, `⚡ ${asset.name} ${shock.movePct > 0 ? '+' : ''}${shock.movePct}% today — building the event assessment now`)
-      else if (stretch) await fire(stretch, `stretch:${asset.sym}:${isoWeek}`, `🎈 ${asset.name} stretched to ${stretch.zScore}σ (RSI ${stretch.rsi}) — reversion assessment incoming`)
+      if (shock) await fire(shock, shockKey, `⚡ ${asset.name} ${shock.movePct > 0 ? '+' : ''}${shock.movePct}% today — checking the news for a reason`)
+      else if (stretch) await fire(stretch, `stretch:${asset.sym}:${isoWeek}`, `🎈 ${asset.name} is unusually ${stretch.dir === 'up' ? 'high' : 'low'} against its last 90 sessions — checking the news for a reason`)
     }
     await enqueueWork(dossiers)
   } catch (e) {

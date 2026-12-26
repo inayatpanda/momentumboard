@@ -86,7 +86,9 @@ describe('Settings', () => {
   it('offers no way back to the legacy shell — the escape hatch died with it', async () => {
     asNonAdmin()
     render(<Settings />)
-    expect(await screen.findByText('App')).toBeInTheDocument()
+    expect(await screen.findByText('Unlock admin')).toBeInTheDocument()
+    // …and no group that has nothing in it
+    expect(screen.queryByText('App')).not.toBeInTheDocument()
     expect(screen.queryByText('Classic shell')).not.toBeInTheDocument()
   })
 

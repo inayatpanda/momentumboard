@@ -27,7 +27,7 @@ export function SeasonalityPanel({ data }: { data: Seasonality | null }) {
 
   return (
     <section className="card quant-panel">
-      <h3 className="section-title">Seasonality · SPY</h3>
+      <h3 className="section-title">The US market’s average month</h3>
 
       {months.length === 0 || !data?.reliable ? (
         <p className="empty-line">Insufficient history to read a seasonal pattern.</p>
@@ -37,7 +37,7 @@ export function SeasonalityPanel({ data }: { data: Seasonality | null }) {
             viewBox={`0 0 ${VBW} ${VBH}`}
             role="img"
             aria-label="Average monthly return for SPY, diverging from a zero line"
-            style={{ width: '100%', maxWidth: 560, height: 'auto', display: 'block', overflow: 'visible', color: 'var(--faint)' }}
+            style={{ width: '100%', maxWidth: 760, height: 'auto', display: 'block', overflow: 'visible', color: 'var(--faint)' }}
           >
             {/* zero baseline */}
             <line x1={0} y1={MID_Y} x2={VBW} y2={MID_Y} stroke="currentColor" strokeWidth={1} opacity={0.45} />
@@ -69,7 +69,7 @@ export function SeasonalityPanel({ data }: { data: Seasonality | null }) {
                     x={cx}
                     y={pos ? MID_Y - h - 3 : MID_Y + h + 9}
                     textAnchor="middle"
-                    fontSize={7}
+                    fontSize={10.5}
                     fill="currentColor"
                     style={{ fontFamily: 'var(--font-num)' }}
                   >
@@ -80,7 +80,7 @@ export function SeasonalityPanel({ data }: { data: Seasonality | null }) {
                     x={cx}
                     y={VBH - 6}
                     textAnchor="middle"
-                    fontSize={9}
+                    fontSize={12}
                     fontWeight={isNow ? 700 : 400}
                     fill={isNow ? 'var(--blue)' : 'currentColor'}
                   >

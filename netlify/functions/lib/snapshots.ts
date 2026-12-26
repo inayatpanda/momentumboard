@@ -17,6 +17,7 @@
 import { cachedCandles, cachedQuote, warmMarketCache } from './marketCache'
 import { rsi } from '../../../shared/indicators'
 import { avgDailyVolume, isMarketOpen, relativeVolume, sessionElapsedFraction } from '../../../shared/rvol'
+import { isTradingDay, isoDay } from '../../../shared/marketSessions'
 import { detectSetups } from '../../../shared/setups'
 import { exchangeFor } from '../../../shared/symbols'
 import type { TickerSnapshot } from '../../../shared/alerts'
@@ -52,6 +53,10 @@ export async function buildSnapshots(symbols: string[], finnhubKey: string, nowS
       try {
         const exchange = exchangeFor(symbol)
         const open = isMarketOpen(exchange, nowSec)
+        // No session today (weekend, bank holiday), or no bars came back: there is
+        // nothing new to read, and evaluateAlerts must not mistake the silence for
+        // a change (it re-announced the same setups all through 25 December).
+        const tradingDay = isTradingDay(exchange, isoDay(nowSec))
         // warm first, then the per-symbol path for whatever came back cold —
         // which fetches, caches and returns exactly as it always has
         const [quote, candles] = await Promise.all([warm.quotes.get(symbol) ?? cachedQuote(symbol, finnhubKey), warm.candles.get(symbol) ?? cachedCandles(symbol)])
@@ -66,7 +71,7 @@ export async function buildSnapshots(symbols: string[], finnhubKey: string, nowS
           rsiVal = r[r.length - 1]
           setups = detectSetups(candles, rvol)
         }
-        return { symbol, price: quote?.price ?? null, changePct: quote?.changePct ?? null, rvol, rsi: rsiVal, setups, marketOpen: open }
+        return { symbol, price: quote?.price ?? null, changePct: quote?.changePct ?? null, rvol, rsi: rsiVal, setups, marketOpen: open, noNewBars: !tradingDay || !(candles && candles.length > 25) }
       } catch (e) {
         opts.onError?.(`${symbol}: ${e}`)
         return null

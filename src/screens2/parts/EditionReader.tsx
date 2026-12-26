@@ -1,4 +1,5 @@
 import { DataStatus } from './DataStatus'
+import { shortDateWithWeekday } from '../../lib/format'
 // The edition reader, shared by The paper (its home since owner 2026-08-17:
 // "a new fresh tab, move… just the Today paper") and anything else that ever
 // needs to paint an edition. Moved verbatim out of Intel.tsx — the paper's
@@ -31,7 +32,7 @@ export function EditionFrame({ date }: { date?: string }) {
     <>
       <div className="itl-edition-pill-row">
         <span className="pill accent">Morning</span>
-        <span className="pill">{data.date}</span>
+        <span className="pill">{shortDateWithWeekday(data.date)}</span>
         <span className="itl-published">Published {editionTime(data.at)} UK</span>
       </div>
       {/* sandbox="" is deliberate: no scripts, no navigation, no same-origin — the
@@ -49,7 +50,7 @@ function BulletinFrame({ date, kind }: { date: string; kind: BulletinKind }) {
     <>
       <div className="itl-edition-pill-row">
         <span className="pill accent">{label}</span>
-        <span className="pill">{data.date}</span>
+        <span className="pill">{shortDateWithWeekday(data.date)}</span>
         <span className="itl-published">Published {editionTime(data.at)} UK</span>
       </div>
       <iframe className="itl-frame" sandbox="" srcDoc={data.html} title={`${label} report`} />

@@ -23,6 +23,7 @@ import {
   regretDisabled,
   missCheckable,
   missExcess,
+  missLedgerExamples,
   missLedgerSummary,
   normaliseMissLedger,
   recordMissDay,
@@ -194,7 +195,7 @@ describe('the adjudication — which rows are even miss candidates', () => {
   })
 })
 
-describe('accrual — both sides, always', () => {
+describe('accrual — the side the engine leaned to, and no other', () => {
   it('charges a sided LONG row that ran, and a sided SHORT row that fell, to the row’s own gate', async () => {
     const ledger = emptyMissLedger()
     const trace = traceOf({
@@ -208,7 +209,7 @@ describe('accrual — both sides, always', () => {
     // …and neither gate was charged the other's row
     expect(ledger.gates['dead-zone-core']!.saved).toBe(0)
     expect(ledger.gates['evidence-fail']!.saved).toBe(0)
-    expect(ledger.days[ENTRY]).toEqual({ checked: 2, unchecked: 0, misses: 2 })
+    expect(ledger.days[ENTRY]).toEqual({ checked: 2, unchecked: 0, misses: 2, sided: true })
   })
 
   it('a sided LONG row that fell is a SAVE for the gate that blocked it', async () => {
@@ -218,26 +219,23 @@ describe('accrual — both sides, always', () => {
     expect(g.cost).toBe(0)
     expect(g.saved).toBe(1)
     expect(g.savedExcessSum).toBeLessThan(-MISS_EXCESS_MIN)
-    expect(ledger.days[ENTRY]).toEqual({ checked: 1, unchecked: 0, misses: 0 })
+    expect(ledger.days[ENTRY]).toEqual({ checked: 1, unchecked: 0, misses: 0, sided: true })
   })
 
-  it('a BARE row is evaluated BOTH ways: one side’s cost is the other side’s save', async () => {
+  it('a BARE row is on neither ledger: no side was ever intended', async () => {
     const ledger = emptyMissLedger()
-    await accrueMissDay(ledger, traceOf({ RUN: { gate: 'trimmed' } }), flat, io({ RUN: runner }))
-    const g = ledger.gates.trimmed!
-    expect(g.cost).toBe(1)
-    expect(g.saved).toBe(1)
-    expect(g.examples.map(e => e.side).sort()).toEqual(['long', 'short'])
-    expect(g.examples.every(e => e.sym === 'RUN' && e.gate === 'trimmed' && e.date === ENTRY)).toBe(true)
-    // the day counts one ROW checked and one MISS (the cost side)
-    expect(ledger.days[ENTRY]).toEqual({ checked: 1, unchecked: 0, misses: 1 })
+    const t = io({ RUN: runner })
+    await accrueMissDay(ledger, traceOf({ RUN: { gate: 'trimmed' } }), flat, t)
+    expect(ledger.gates.trimmed).toBeUndefined()
+    expect(t.fetched).toEqual([]) // and nothing is spent on it
+    expect(ledger.days[ENTRY]).toEqual({ checked: 0, unchecked: 0, misses: 0, sided: true })
   })
 
   it('a row that drifted inside the ±5pp bar is neither', async () => {
     const ledger = emptyMissLedger()
-    await accrueMissDay(ledger, traceOf({ QUIET: { gate: 'trimmed' } }), flat, io({ QUIET: quiet }))
+    await accrueMissDay(ledger, traceOf({ 'QUIET:long': { gate: 'trimmed', side: 'long' } }), flat, io({ QUIET: quiet }))
     expect(ledger.gates.trimmed).toBeUndefined()
-    expect(ledger.days[ENTRY]).toEqual({ checked: 1, unchecked: 0, misses: 0 })
+    expect(ledger.days[ENTRY]).toEqual({ checked: 1, unchecked: 0, misses: 0, sided: true })
   })
 
   it('never even looks at a called-full row, and does look at a called-watch one', async () => {
@@ -257,7 +255,7 @@ describe('accrual — both sides, always', () => {
 
 describe('the budget — truncation is COUNTED, never silent', () => {
   it('spends nothing on names already in today’s cache, caps the fetches, and books the remainder as unchecked', async () => {
-    const rows: Record<string, FunnelTraceRow> = { FREE: { gate: 'trimmed' } }
+    const rows: Record<string, FunnelTraceRow> = { 'FREE:long': { gate: 'trimmed', side: 'long' } }
     const map: Record<string, Candle[] | null> = { FREE: runner }
     for (let i = 0; i < 6; i++) {
       rows[`P${i}:long`] = { gate: 'dead-zone-core', side: 'long' }
@@ -268,7 +266,7 @@ describe('the budget — truncation is COUNTED, never silent', () => {
     await accrueMissDay(ledger, traceOf(rows), flat, t, 2)
     expect(t.fetched).toHaveLength(2)
     // 2 paid + 1 free evaluated; the other 4 sided rows are UNCHECKED, on the record
-    expect(ledger.days[ENTRY]).toEqual({ checked: 3, unchecked: 4, misses: 3 })
+    expect(ledger.days[ENTRY]).toEqual({ checked: 3, unchecked: 4, misses: 3, sided: true })
     expect(ledger.gates['dead-zone-core']!.cost).toBe(2)
   })
 
@@ -280,7 +278,7 @@ describe('the budget — truncation is COUNTED, never silent', () => {
       flat,
       io({ GONE: null, SHORTTAPE: runner.slice(0, 35) }),
     )
-    expect(ledger.days[ENTRY]).toEqual({ checked: 0, unchecked: 2, misses: 0 })
+    expect(ledger.days[ENTRY]).toEqual({ checked: 0, unchecked: 2, misses: 0, sided: true })
     // …and the gate itself carries the unpriced count: a gate that was never
     // measured must never read downstream as a gate that cost nothing
     expect(ledger.gates['no-candles']!).toMatchObject({ cost: 0, saved: 0, unchecked: 1 })
@@ -311,7 +309,7 @@ describe('the budget — truncation is COUNTED, never silent', () => {
         throw new Error('upstream 502')
       },
     })
-    expect(ledger.days[ENTRY]).toEqual({ checked: 0, unchecked: 1, misses: 0 })
+    expect(ledger.days[ENTRY]).toEqual({ checked: 0, unchecked: 1, misses: 0, sided: true })
   })
 })
 
@@ -384,8 +382,8 @@ describe('missLedgerSummary — the bounded read every surface prints', () => {
     for (const excess of [-9, -11]) accrueMissEvent(l, { date: ENTRY, sym: 'C', side: 'short', excessPct: excess, gate: 'expected-move' })
     accrueUnchecked(l, 'dead-zone-core')
     accrueUnchecked(l, 'diversity')
-    recordMissDay(l, ENTRY, { checked: 12, unchecked: 2, misses: 4 })
-    recordMissDay(l, dateOf(31), { checked: 8, unchecked: 1, misses: 1 })
+    recordMissDay(l, ENTRY, { checked: 12, unchecked: 2, misses: 4, sided: true })
+    recordMissDay(l, dateOf(31), { checked: 8, unchecked: 1, misses: 1, sided: true })
     return l
   }
 
@@ -432,9 +430,8 @@ describe('gateAttribution — the only population allowed to move a gate', () =>
       flat,
       io({ RUN: runner, RUN2: runner }),
     )
-    // the raw ledger has the bare row's cost AND its mirror save…
-    expect(ledger.gates['dead-zone-core']).toMatchObject({ cost: 2, saved: 1 })
-    // …and the eligibility read has only the sided one
+    expect(ledger.gates['dead-zone-core']).toMatchObject({ cost: 1, saved: 0 })
+    // …and the eligibility read has the same one
     const a = gateAttribution(ledger).find(x => x.gate === 'dead-zone-core')!
     expect(a).toMatchObject({ cost: 1, saved: 0, n: 1, doubleBooked: false })
   })
@@ -606,5 +603,32 @@ describe('MISS_SKIP_GATES — the wildcard is not miss-checkable', () => {
   it('refuses to charge a stopless copy of the fortnight it already measured for real', () => {
     expect(missCheckable('called-wildcard')).toBe(false)
     expect(MISS_SKIP_GATES.has('called-wildcard')).toBe(true)
+  })
+})
+
+describe('the stored ledger, from before rows without a side were left out', () => {
+  // cut down from the record of 24 December 2026
+  const pair = (sym: string, x: number) => [{ date: '2026-11-23', sym, side: 'long', excessPct: x, gate: 'trimmed', bare: true }, { date: '2026-11-23', sym, side: 'short', excessPct: -x, gate: 'trimmed', bare: true }]
+  const stored = () => ({
+    gates: {
+      trimmed: { cost: 2073, costExcessSum: 41466.4, saved: 2073, savedExcessSum: -41466.4, unchecked: 10737, examples: [...pair('PATH', -22.3), ...pair('SNDK', -12.8)] },
+      'slot-cut': { cost: 143, costExcessSum: 2247.6, saved: 304, savedExcessSum: -5363.8, unchecked: 218, sidedCost: 143, sidedSaved: 304, examples: [{ date: '2026-11-19', sym: 'CPRI', side: 'long', excessPct: -24.9, gate: 'slot-cut' }] },
+    },
+    days: { '2026-11-20': { checked: 130, unchecked: 200, misses: 1100 }, '2026-11-23': { checked: 123, unchecked: 172, misses: 53 } },
+  })
+  it('no longer shows one stock on one day as both a rise missed and a fall avoided', () => {
+    const r = missLedgerExamples(stored())!
+    expect(r.topGates[0]).toMatchObject({ gate: 'slot-cut', cost: 143, saved: 304 })
+    expect(r.topGates.find(g => g.gate === 'trimmed')).toMatchObject({ cost: 0, saved: 0, unchecked: 10737, examples: [] })
+    expect(r.misses).toBe(143) // not 1,153: the days still hold the pairs, the gates no longer do
+  })
+  it('leaves the counts that steer the engine exactly as they were', () => {
+    expect(gateAttribution(stored()).find(g => g.gate === 'slot-cut')).toMatchObject({ cost: 143, saved: 304 })
+    expect(gateAttribution(stored()).find(g => g.gate === 'trimmed')).toMatchObject({ cost: 0, saved: 0 })
+  })
+  it('stays clean once the next day is added', async () => {
+    const ledger = normaliseMissLedger(stored())
+    await accrueMissDay(ledger, traceOf({ 'RUN:long': { gate: 'trimmed', side: 'long' }, OTHER: { gate: 'trimmed' } }), flat, io({ RUN: runner, OTHER: runner }))
+    expect(normaliseMissLedger(ledger).gates.trimmed).toMatchObject({ cost: 1, saved: 0, sidedCost: 1 })
   })
 })

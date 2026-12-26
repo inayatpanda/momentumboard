@@ -54,7 +54,7 @@ function AiReadCard() {
         <>
           <p className="cc-reason">{copy.body}</p>
           {!copy.isRead && <Link className="research-text-link" href={data.empty ? "/" : "/today"}>{data.empty ? 'Open watchlist' : 'Explore today’s research'} →</Link>}
-          {copy.isRead && <p className="cc-reason rs2-fine">AI interpretation ({data.provider}). Not a prediction, not advice.</p>}
+          {copy.isRead && <p className="cc-reason rs2-fine">{data.date ? `For ${shortDateWithWeekday(data.date)}. ` : ''}{data.provider === 'code' ? 'Written from the app’s own figures, without AI.' : `Written by AI (${data.provider}) and checked against the app’s own figures.`} Not a prediction, not advice.</p>}
         </>
       )}
     </section>
@@ -66,7 +66,7 @@ function EventsSection() {
   const events = data ?? []
   if (data && events.length === 0) return <section className="card rs2-section"><h2 className="sec-label">Event assessments</h2><p className="cc-reason">No event assessments have been published yet. News and market context remain available in News.</p><Link className="research-text-link" href="/intel">Explore news →</Link></section>
   return (
-    <section aria-label="Event assessments">
+    <section aria-label="Event assessments" className="rs2-events">
       <p className="sec-label">Event assessments</p>
       {!data ? (
         <DataStatus label="Event assessments" error={error} refresh={refresh} refreshing={refreshing} />
@@ -88,7 +88,8 @@ function EventsSection() {
                 straight into a <p> it arrived as one wall with literal
                 asterisks in it (visibility wave, 2026-08-17) */}
             <MarkdownLite text={e.assessment} className="cc-reason rs2-assessment" />
-            <p className="cc-reason rs2-fine">Magnitude scenarios are grounded in measured historical analogues. Assessment, not advice.</p>
+            {!!e.sources?.length && <ul className="rs2-sources" aria-label="News reports used">{e.sources.slice(0, 4).map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>{s.source ? <span> {s.source}</span> : null}</li>)}</ul>}
+            <p className="cc-reason rs2-fine">Past results show what happened before, not what comes next. Not advice.</p>
           </div>
         ))
       )}
@@ -113,12 +114,12 @@ function PicksSection() {
           {rows.slice(0, visible).map(p => (
             <div className="rs2-row" key={p.ticker + p.side}>
               <span>
-                {p.ticker} <span className={`pill ${p.side === 'long' ? 'long' : 'short'}`}>{p.side}</span>
+                {p.ticker} <span className={`pill ${p.side === 'long' ? 'long' : 'short'}`}>{p.side === 'long' ? 'Rise' : 'Fall'}</span>
                 {p.persistent && <span className="pill accent">Repeated idea</span>}
               </span>
               <span className="cc-reason num">
-                {p.streak > 1 ? `${p.streak} in a row` : `${p.appearances} of last 7`}
-                {p.latestConviction ? ` · grade ${p.latestConviction}` : ''}
+                {p.streak > 1 ? `${p.streak} in a row` : `in ${p.appearances} of the last 7 reports`}
+                {p.latestConviction ? ` · Grade ${p.latestConviction}` : ''}
               </span>
             </div>
           ))}
@@ -134,6 +135,10 @@ function PicksSection() {
   )
 }
 
+/** The buckets arrive as the report's own shorthand. */
+const KIND_OF_IDEA: Record<string, string> = { R: 'Reversal ideas', B: 'Breakout ideas', A: 'Build up slowly', S: 'Ideas to fall' }
+export const bucketName = (b: string) => b === 'ALL' ? 'All ideas in the report' : b === 'STRONG calls' ? 'Strongest ideas' : b.startsWith('grade ') ? `Grade ${b.slice(6)}` : b.startsWith('playbook ') ? KIND_OF_IDEA[b.slice(9)] ?? b.slice(9) : b
+
 function ScorecardSection() {
   const { data, error, refresh, refreshing } = useSlice('research:pickStats', getPickStats)
   const rows = data?.scores ?? []
@@ -148,18 +153,18 @@ function ScorecardSection() {
           {rows.slice(0, 8).map(s => (
             <div className="rs2-row" key={s.bucket}>
               <span>
-                {s.bucket} <span className="cc-reason num">×{s.n}</span>
+                {bucketName(s.bucket)} <span className="cc-reason num">· {s.n}</span>
               </span>
               {s.win5 != null ? (
                 <span className="num">
-                  <span className={`pill ${s.avg5! >= 0 ? 'long' : 'short'}`}>{s.avg5! >= 0 ? '+' : ''}{s.avg5!.toFixed(1)}% @5d</span> {Math.round(s.win5 * 100)}% win
+                  <span className={`pill ${s.avg5! >= 0 ? 'long' : 'short'}`}>{s.avg5! >= 0 ? '+' : ''}{s.avg5!.toFixed(1)}%</span> {Math.round(s.win5 * 100)}% went the right way
                 </span>
               ) : (
-                <span className="cc-reason">too recent to score</span>
+                <span className="cc-reason">too recent to mark</span>
               )}
             </div>
           ))}
-          <p className="cc-reason rs2-fine">Every pick scored against what price actually did. Below ~30 scored picks, treat as noise.</p>
+          <p className="cc-reason rs2-fine">The average move over five trading days, from the first price a reader could have had. It is not compared with the market: Results does that. Under 30 ideas is too few to judge.</p>
         </div>
       )}
     </section>
@@ -198,7 +203,7 @@ function OutcomesSection() {
               </span>
             </div>
           ))}
-          <p className="cc-reason rs2-fine">Each date's picks, and the 5-session move after the call.</p>
+          <p className="cc-reason rs2-fine">Each day’s ideas, and how far each had moved after five trading days.</p>
         </div>
       )}
     </section>
@@ -211,8 +216,8 @@ export default function Research2() {
       <h1>Research</h1>
       <AiReadCard />
       <EventsSection />
-      <PicksSection />
-      <ScorecardSection />
+      <div className="rs2-halves"><PicksSection />
+      <ScorecardSection /></div>
       <OutcomesSection />
       <footer className="rs2-fine">Research, measured. Results can differ from these research ideas.</footer>
     </div>

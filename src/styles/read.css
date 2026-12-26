@@ -1,0 +1,16 @@
+.v2 .read > h1 { margin: 4px 0 16px; }
+.v2 .read-front { display: grid; gap: 1px; border-radius: 16px; overflow: hidden; background: var(--border); }
+.v2 .read-front a { display: grid; gap: 8px; padding: 20px 18px; color: var(--text); text-decoration: none; background: var(--surface-1); }
+.v2 .read-front small { font-size: 14.5px; color: var(--text-dim); }
+.v2 .read-front strong { font: 600 27px/1.14 Fraunces, Georgia, serif; }
+.v2 .read-front a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.v2 .read-front span { font-size: 16px; line-height: 1.45; }
+.v2 .read-front .read-bulletin { grid-template-columns: 1fr auto; align-items: center; padding: 14px 18px; min-height: 48px; }
+.v2 .read-bulletin span { font-size: 14.5px; color: var(--text-dim); }
+@media (min-width: 900px) {
+  .v2 .read-front { grid-template-columns: repeat(2, 1fr); }
+  .v2 .read-front > a:first-child { grid-column: 1 / -1; padding: 30px 28px; }
+  .v2 .read-front strong { font-size: 36px; max-width: 26ch; }
+  .v2 .read-front > a:first-child span { max-width: 75ch; }
+}
+@media (min-width: 1320px) { .v2 .read-grid .home-part { grid-column: span 4; } }

@@ -267,6 +267,10 @@ export interface GradedCall extends EngineCall {
   // (e.g. a strong long in a mixed tape the seed rates poorly). Shown so the
   // reader sees the setup; the honest reason it carries no size.
   belowBase?: boolean
+  /** Set on a watch row that WOULD have been offered, but whose price had already
+   * gone (freshness.ts). A plain sentence for the reader. Such a row is on the
+   * board only: it is not in the ledger and is never graded. */
+  staleReason?: string
 }
 
 export interface PredOutcome {

@@ -53,6 +53,14 @@ export default async (req: Request) => {
     } catch (e) {
       console.error('PAPER-BOOK failed:', e)
     }
+    // the honest record every reader sees (?view=trial), now that today's marking is done — fail-soft
+    try {
+      const { storeTrialRecord } = await import('./lib/trialRecord')
+      const record = await storeTrialRecord(blobAppStore, (await deps.candles('SPY')) ?? [], nowSec)
+      console.log('TRIAL-RECORD:', record?.live, JSON.stringify(record?.bands))
+    } catch (e) {
+      console.error('TRIAL-RECORD failed:', e)
+    }
     // the open book: trace yesterday's still-open calls against today's board — fail-soft
     try {
       const { traced } = await traceOpenIdeas(blobAppStore, deps, nowSec)

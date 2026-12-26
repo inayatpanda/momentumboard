@@ -146,7 +146,7 @@ export function VerdictHero({
           <span className={`sp-side ${row.side}`}>{sideWord(row.side)}</span>
           <CohortPill cohort={row.cohort} />
         </div>
-        <p className="cc-reason">{unsizedReason(kind, row.belowBase)}</p>
+        <p className="cc-reason">{row.staleReason ? `${row.staleReason}. Not offered as an idea.` : unsizedReason(kind, row.belowBase)}</p>
         <WhySized cohort={row.cohort} note={row.note} />
         {wildcard}
         <div className="convbar">

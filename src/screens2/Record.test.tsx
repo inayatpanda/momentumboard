@@ -180,7 +180,7 @@ describe('Record', () => {
       withRouter()
       const sc = await screen.findByLabelText('Scorecard')
       expect(within(sc).getByText(/stocks/i)).toBeInTheDocument()
-      expect(within(sc).getByText(/compared with the US market/i)).toBeInTheDocument()
+      expect(within(sc).getByText(/against the US market/i)).toBeInTheDocument()
     })
   })
 
@@ -387,7 +387,7 @@ describe('Record', () => {
       withRouter()
       const ledger = await screen.findByLabelText('The ledger')
       expect(await within(ledger).findByText('TSLA')).toBeInTheDocument()
-      expect(within(ledger).getByText(/shadow — never a live size/)).toBeInTheDocument()
+      expect(within(ledger).getByText(/test idea/)).toBeInTheDocument()
       expect(within(ledger).queryByLabelText('Grade A')).not.toBeInTheDocument()
     })
   })
@@ -468,9 +468,9 @@ describe('Record', () => {
       withRouter()
       const ends = await screen.findByLabelText('Best and worst')
       expect(within(ends).getByText(/(?:^NVDA$|\(NVDA\)$)/)).toBeInTheDocument()
-      expect(within(ends).getByText('+9.1pp')).toBeInTheDocument()
+      expect(within(ends).getByText('+9.1 points against the market')).toBeInTheDocument()
       expect(within(ends).getByText(/(?:^TSLA$|\(TSLA\)$)/)).toBeInTheDocument()
-      expect(within(ends).getByText('−6.3pp')).toBeInTheDocument()
+      expect(within(ends).getByText('−6.3 points against the market')).toBeInTheDocument()
       expect(within(ends).getByText('Stopped on a gap down.')).toBeInTheDocument()
     })
 
@@ -495,7 +495,7 @@ describe('Record', () => {
       await seedLearning(
         mkLearning({
           scorecard: {
-            byGrade: { A: { n: 10, hits: 7, sumExcess: 30 }, C: { n: 4, hits: 1, sumExcess: -4 } },
+            byGrade: { A: { n: 40, hits: 28, sumExcess: 120 }, C: { n: 4, hits: 1, sumExcess: -4 } },
             byRegime: {},
             overlays: {},
             brierTail: [],
@@ -507,8 +507,8 @@ describe('Record', () => {
       const table = await screen.findByLabelText('Per-grade record')
       const rows = [...table.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent))
       expect(rows).toEqual([
-        ['Grade A', '10', '70%', '+3.0%'],
-        ['Grade C', '4', '25%', '−1.0%'],
+        ['Grade A', '40', '70%', '+3.0%'],
+        ['Grade C', '4', 'Too few to judge'],
       ])
     })
 
@@ -521,7 +521,7 @@ describe('Record', () => {
       await screen.findByLabelText('Scorecard')
       const table = await screen.findByLabelText('Per-grade record')
       const rows = [...table.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent))
-      expect(rows).toEqual([['Grade A', '2', '50%', '+1.5%']])
+      expect(rows).toEqual([['Grade A', '2', 'Too few to judge']])
     })
   })
 
@@ -539,13 +539,13 @@ describe('Record', () => {
       withRouter()
       const regrets = await screen.findByLabelText('Regrets')
       // the COUNT clause never carries "pp" — CX-15
-      const costLine = await within(regrets).findByText(/^Refused 2 priced times/)
-      expect(costLine.textContent!.split('·')[0]).not.toMatch(/pp/)
-      const savedLine = within(regrets).getByText(/^Saved 1 priced times/)
-      expect(savedLine.textContent!.split('·')[0]).not.toMatch(/pp/)
-      // only the AVERAGES carry "pp"
-      expect(within(regrets).getByText(/\+7\.7pp/)).toBeInTheDocument()
-      expect(within(regrets).getByText(/\+2\.0pp/)).toBeInTheDocument()
+      const costLine = await within(regrets).findByText((_, el) => el?.tagName === 'P' && /^2 went on to do well/.test(el.textContent ?? ''))
+      expect(costLine.textContent!.split(',')[0]).not.toMatch(/points|pp/)
+      const savedLine = within(regrets).getByText((_, el) => el?.tagName === 'P' && /^1 did badly/.test(el.textContent ?? ''))
+      expect(savedLine.textContent!.split(',')[0]).not.toMatch(/points|pp/)
+      // only the AVERAGES are in points
+      expect(costLine.textContent).toContain('+7.7 points on average')
+      expect(savedLine.textContent).toContain('+2.0 points on average')
     })
 
     it('renders the causal line when present', async () => {
@@ -568,7 +568,7 @@ describe('Record', () => {
       const { unmount: unmount2 } = withRouter()
       const regrets = await screen.findByLabelText('Regrets')
       // give the seeded slice a tick to paint before asserting absence
-      await within(regrets).findByText(/^Refused/)
+      await within(regrets).findByText(/went on to do well/)
       expect(screen.queryByText(noteText)).not.toBeInTheDocument()
       unmount2()
     })
@@ -581,7 +581,7 @@ describe('Record', () => {
       expect(link).toBeInTheDocument()
       expect(link.getAttribute('href')).toBe('/app/stock/PLTR')
       expect(within(link).getByText(/04 Aug/)).toBeInTheDocument()
-      expect(within(link).getByText(/ran \+6\.1pp/)).toBeInTheDocument()
+      expect(within(link).getByText(/rose \+6\.1 points/)).toBeInTheDocument()
     })
 
     it('renders the caveat note when unchecked > 0 even with empty topGates', async () => {
@@ -639,9 +639,9 @@ describe('Record — the page a reader can actually reach the end of', () => {
       )
       withRouter()
       const ledger = await screen.findByLabelText('The ledger')
-      await within(ledger).findByText('2026-08-30')
+      await within(ledger).findByText('30 Aug 2026')
       expect(ledger.querySelectorAll('.rec-ledger-day')).toHaveLength(5)
-      expect(within(ledger).queryByText('2026-08-25')).not.toBeInTheDocument()
+      expect(within(ledger).queryByText('25 Aug 2026')).not.toBeInTheDocument()
     })
 
     it('the button says how many days it will add, and adds them', async () => {
@@ -652,7 +652,7 @@ describe('Record — the page a reader can actually reach the end of', () => {
       )
       withRouter()
       const ledger = await screen.findByLabelText('The ledger')
-      await within(ledger).findByText('2026-08-30')
+      await within(ledger).findByText('30 Aug 2026')
       fireEvent.click(within(ledger).getByRole('button', { name: /load 14 more days/i }))
       expect(ledger.querySelectorAll('.rec-ledger-day')).toHaveLength(19)
       // one day left: the label counts what remains, never a round number it cannot deliver
@@ -667,7 +667,7 @@ describe('Record — the page a reader can actually reach the end of', () => {
       )
       withRouter()
       const ledger = await screen.findByLabelText('The ledger')
-      await within(ledger).findByText('2026-08-30')
+      await within(ledger).findByText('30 Aug 2026')
       expect(within(ledger).queryByRole('button', { name: /load/i })).not.toBeInTheDocument()
     })
   })
@@ -682,18 +682,18 @@ describe('Record — the page a reader can actually reach the end of', () => {
       const fold = ledger.querySelector('.rec-ledger-awaiting') as HTMLDetailsElement
       expect(fold).not.toBeNull()
       expect(fold.open).toBe(false)
-      expect(fold.querySelector('summary')!.textContent).toContain('3 calls awaiting maturity')
+      expect(fold.querySelector('summary')!.textContent).toContain('3 ideas not marked yet')
       // the graded receipt stays out in the open where the reader can see it
       expect(fold.textContent).not.toContain('NVDA')
     })
 
-    it('says "1 call" for a single one', async () => {
+    it('says "1 idea" for a single one', async () => {
       await seedLearning(mkLearning())
       await seedLedger('ledger:30', [dayOf(0, [graded('g1', 'NVDA'), open('o1', 'AMD')])])
       withRouter()
       const ledger = await screen.findByLabelText('The ledger')
       await within(ledger).findByText('NVDA')
-      expect(within(ledger).getByText(/call awaiting maturity/).textContent).toContain('1 call awaiting maturity')
+      expect(within(ledger).getByText(/idea not marked yet/).textContent).toContain('1 idea not marked yet')
     })
 
     it('a day whose calls have all matured grows no disclosure', async () => {

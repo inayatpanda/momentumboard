@@ -70,4 +70,16 @@ describe('syncFromServer', () => {
     await expect(syncFromServer()).resolves.toBe(false)
     expect(api.apiGet).not.toHaveBeenCalled()
   })
+
+  // A new phone opened on Stocks showed one or four names out of fifteen: the
+  // rows went in one at a time and nothing told the screen when they were done.
+  it('writes a pulled watchlist in one go and tells the open screen', async () => {
+    api.apiGet.mockImplementation(async (path: string) => (path === '/api/config' ? { watchlist: ['A', 'B', 'C'].map(symbol => ({ symbol, riskClass: 'normal' })) } : null))
+    const seen: number[] = []
+    const count = async () => { seen.push(await db.watchlist.count()) }
+    window.addEventListener('mb-watchlist-changed', count)
+    await syncFromServer()
+    await waitFor(() => expect(seen).toEqual([3]))
+    window.removeEventListener('mb-watchlist-changed', count)
+  })
 })
