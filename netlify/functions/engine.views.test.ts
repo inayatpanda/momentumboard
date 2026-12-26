@@ -54,7 +54,7 @@ describe('engine ?view= slices', () => {
   })
 
   it('?view=trial gives every reader the honest record', async () => {
-    const record = { asOf: '2026-12-24', live: { graded: 794, beat: 302, avgExcessPct: -1.3 }, bands: [], book: { startGBP: 10000, months: [], current: null, trades: 104, wins: 42, finishedMonths: 5, losingMonths: 5 }, spyMonths: [] }
+    const record = { asOf: '2026-12-24', live: { graded: 794, beat: 302, avgExcessPct: -1.3 }, bands: [], book: { startGBP: 10000, months: [], current: null, trades: 104, wins: 42, finishedMonths: 5, losingMonths: 5 }, spyMonths: [], whole: true }
     await seed('trial-record', record)
     const free = await issueFreeDeviceToken('admin-master')
     for (const token of ['admin-master', 'user-key-1', free]) expect((await body(await handler(req('?view=trial', token)))).data).toEqual(record)
