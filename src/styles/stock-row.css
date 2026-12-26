@@ -1,0 +1,83 @@
+/* Only StockRow uses these, so only it loads them. */
+
+.v2 .stock-price-note { color: var(--text-dim); font-size: 13px; font-weight: 400; }
+
+@media (max-width: 400px) {
+  .v2 .stx-row-link .spark { width: 54px; } }
+
+.v2 .stx-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 8px 16px 16px;
+}
+
+.v2 .stx-watchlist .stx-row { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+
+.v2 .stx-watchlist .stx-row + .stx-row { border-top: 1px solid var(--border); }
+
+.v2 .stx-row-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.v2 .stx-avatar {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  background: hsl(var(--h) 25% 23%);
+  color: hsl(var(--h, 200) 60% 84%);
+}
+
+:root[data-theme='light'] .v2 .stx-avatar {
+  background: hsl(var(--h) 45% 94%);
+  color: hsl(var(--h, 200) 45% 32%);
+}
+
+.v2 .stx-row-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.v2 .stx-sym {
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+.v2 .stx-row-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.v2 .stx-row-prices .num.stale {
+  opacity: 0.55;
+}
+
+.v2 .stx-remove {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.v2 .stx .stx-watchlist .stx-row { padding-top: 11px; padding-bottom: 11px; }

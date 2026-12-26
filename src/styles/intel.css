@@ -1,0 +1,163 @@
+/* Only Intel uses these, so only it loads them. */
+
+.card .row-top { display: flex; align-items: center; gap: 12px; }
+
+.card .row-bottom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+.v2 .itl h1 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.v2 .itl-jump {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  /* NO horizontal bleed: the page's own gutter never holds content, so a bar
+     the width of the content column already covers everything that scrolls
+     under it — and a fixed −16px bleed sat asymmetrically inside the desk's
+     24px gutter */
+  margin: 0 0 14px;
+  padding: 8px 0 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.v2 a.itl-jump-chip {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.v2 a.itl-news-title {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.v2 .itl-news-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+
+.v2 .itl-news-at {
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.v2 .itl-news-at::after {
+  content: '·';
+  margin-left: 6px;
+  opacity: 0.6;
+}
+
+.v2 .itl-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2 .itl-feed-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.v2 .itl-feed-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.v2 a.itl-feed-sym {
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.v2 .itl-feed-strong {
+  color: var(--text);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.v2 .itl-feed-date {
+  flex-shrink: 0;
+}
+
+.v2 .itl-feed-row.itl-feed-lone .itl-feed-strong {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.v2 .itl-feed-note {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.v2 .itl-late {
+  font-size: 13px;
+  
+  
+  font-weight: 700;
+  color: var(--warn);
+  flex-shrink: 0;
+}
+
+.v2 .itl-feed-names {
+  flex-basis: 100%;
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2 .itl-congress-who {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.v2 .itl-congress-chamber {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-dim);
+  
+  
+}
+
+.v2 .itl-congress-hits {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.itl-tabs{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:2px 0 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-1)}
+
+.itl-tabs button{appearance:none;border:0;background:transparent;color:var(--text-dim);padding:9px 15px;border-radius:10px;font:inherit;font-weight:750;cursor:pointer}
+
+.itl-tabs button.active{background:var(--accent);color:var(--on-accent)}
+
+@media (max-width:760px) {
+  .itl-tabs{display:grid;width:100%;box-sizing:border-box} }

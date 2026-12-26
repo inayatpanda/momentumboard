@@ -1,3 +1,4 @@
+import '../styles/stocks.css'
 import { getStockContexts, getStrategyChoices } from '../lib/apiViews'
 import { SectorIcon } from '../components/SectorIcon'
 // Stocks opens with the watchlist; market research loads when selected.

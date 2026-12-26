@@ -1,0 +1,65 @@
+/* Only AppGate uses these, so only it loads them. */
+
+.app-gate-name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--text);
+}
+
+.app-gate-name span { color: var(--gold); }
+
+.app-gate-sub { margin: 0 0 6px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+.app-gate-form { display: flex; gap: 8px; }
+
+.app-gate-form input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: var(--font-num);
+  font-size: 15.5px;
+  outline: none;
+}
+
+.app-gate-form input:focus { border-color: var(--blue); }
+
+.app-gate-form input::placeholder { font-family: var(--font-ui); color: var(--faint); }
+
+.app-gate-unlock {
+  border: none;
+  border-radius: 12px;
+  padding: 0 20px;
+  background: var(--blue);
+  color: #06121a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-gate-unlock:disabled { opacity: 0.45; cursor: default; }
+
+.app-gate-error { margin: 0; color: var(--red); font-size: 13.5px; }
+
+.app-gate-trial {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 16px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-gate-trial:hover:not(:disabled) { border-color: var(--blue); }
+
+.app-gate-trial:disabled { opacity: 0.6; cursor: default; }
+
+.app-gate-site { color: var(--faint); font-size: 13.5px; text-decoration: none; margin-top: 2px; }
+
+.app-gate-site:hover { color: var(--muted); }

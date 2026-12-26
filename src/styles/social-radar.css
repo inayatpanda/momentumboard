@@ -1,0 +1,66 @@
+/* Only SocialRadar uses these, so only it loads them. */
+
+.sr-section,.sr-list,.sr-card,.sr-pane{min-width:0}
+
+.sr-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+
+.sr-intro h2{margin:0 0 5px;font-size:clamp(24px,4vw,34px)}
+
+.sr-intro p{margin:0;color:var(--text-dim);max-width:760px;line-height:1.45}
+
+.sr-filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+
+.sr-filters button{cursor:pointer;border:1px solid var(--border);background:var(--surface-1);color:var(--text-dim)}
+
+.sr-filters button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+.sr-list{display:grid;gap:13px}
+
+.sr-card{padding:0;overflow:hidden}
+
+.sr-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid var(--border)}
+
+.sr-symbol{font-size:25px;font-weight:850;color:var(--text);text-decoration:none}
+
+.sr-symbol:hover{text-decoration:underline}
+
+.sr-name{display:block;color:var(--text-dim);margin-top:2px;overflow-wrap:anywhere}
+
+.sr-badges{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+
+.sr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.sr-pane{display:flex;flex-direction:column;gap:7px;padding:15px 16px;line-height:1.4;overflow-wrap:anywhere}
+
+.sr-pane+.sr-pane{border-left:1px solid var(--border)}
+
+.sr-pane>span:not(.sr-kicker):not(.pill){color:var(--text-dim);font-size:14.5px}
+
+.sr-kicker{font-size:13px;font-weight:850;color:var(--text-dim)}
+
+.sr-muted{color:var(--text-dim)!important;opacity:.76}
+
+.sr-warning{color:var(--warn)!important}
+
+.sr-evidence-list{display:grid;gap:7px;margin-top:2px}
+
+.sr-opinion{margin:0;padding:12px 16px;border-top:1px solid var(--border);font-size:14.5px;line-height:1.5;color:var(--text-dim)}
+
+.sr-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px;color:var(--text-dim)}
+
+.sr-footer .stx-showmore{flex:0 0 auto;width:auto;margin:0}
+
+.sr-footnote{margin:14px 2px 0;color:var(--text-dim);font-size:13.5px;line-height:1.45}
+
+.sr-risk-high{color:var(--short)!important;border-color:var(--short)!important}
+
+.sr-risk-elevated{color:var(--warn)!important}
+
+@media (max-width:760px){
+  .sr-intro{display:block}
+  .sr-intro>.pill{display:inline-flex;margin-top:9px}
+  .sr-grid{grid-template-columns:1fr}
+  .sr-pane+.sr-pane{border-left:0;border-top:1px solid var(--border)}
+  .sr-card-head,.sr-footer{align-items:flex-start;flex-direction:column}
+  .sr-badges{justify-content:flex-start}
+  .sr-footer .stx-showmore{width:100%}}

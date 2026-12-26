@@ -282,14 +282,10 @@ p { text-wrap: pretty; }
 .card-grid > *:nth-child(4) .card { animation-delay: 105ms; }
 .card-grid > *:nth-child(5) .card { animation-delay: 140ms; }
 .card-grid > *:nth-child(6) .card { animation-delay: 175ms; }
-
-.card .row-top { display: flex; align-items: center; gap: 12px; }
 .card .sym { font-weight: 700; font-size: 16.5px; letter-spacing: 0.01em; }
 .card .spark { margin-left: auto; flex: 0 0 auto; }
 .card .prices { text-align: right; min-width: 92px; }
 .card .price { font-family: var(--font-num); font-weight: 600; font-size: 16px; display: block; }
-
-.card .row-bottom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .rvol { font-family: var(--font-num); font-size: 13px; color: var(--muted); letter-spacing: 0.02em; }
 .rvol.hot { color: var(--amber); }
 
@@ -453,8 +449,6 @@ p { text-wrap: pretty; }
 
 /* ---------- ticker detail ---------- */
 .detail { padding: 12px 16px 16px; }
-.up-text { color: var(--green); }
-.down-text { color: var(--red); }
 .back {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -484,10 +478,6 @@ p { text-wrap: pretty; }
   flex-wrap: wrap;
   font-size: 13px; font-weight: 600; 
 }
-/* engine levels as legend chips — the words live here, the chart draws only
-   coloured dashes (titled axis pills stacked into an unreadable pile when a
-   call's levels sat close together) */
-.chart-legend .lvl-chip { font-variant-numeric: tabular-nums; }
 
 /* newspaper section rule: label, then a hairline running to the margin */
 .section-title {
@@ -928,15 +918,7 @@ p { text-wrap: pretty; }
   letter-spacing: -0.01em;
   margin: 4px 0 14px;
 }
-.quant-comps { display: grid; gap: 10px; max-width: 780px; }
 .quant-comp { display: grid; grid-template-columns: minmax(90px, 130px) minmax(0, 1fr) 56px; align-items: center; gap: 12px; }
-.quant-comp-label { font-size: 13.5px; color: var(--muted); }
-.quant-comp-val { font-size: 13.5px; text-align: right; }
-.quant-div { position: relative; height: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
-.quant-div-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); transform: translateX(-0.5px); }
-.quant-div-fill { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; opacity: 0.85; }
-.quant-hero-note { font-size: 13.5px; margin: 14px 0 0; max-width: 780px; line-height: 1.5; }
-.quant-hero-analogue { font-size: 13.5px; margin: 6px 0 0; }
 
 /* Panel 3 — learning curves (factor trust bars) */
 .quant-factors { display: grid; gap: 8px; margin-top: 4px; }
@@ -951,19 +933,7 @@ p { text-wrap: pretty; }
 .quant-cap { font-size: 13px; margin: 6px 0 0; line-height: 1.45; }
 
 /* Panel 5 — smart-money flow */
-.quant-net { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; font-weight: 600; margin-top: 4px; }
-.quant-net-num { white-space: nowrap; }
-.quant-net-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 6px 0 12px; background: var(--panel); border: 1px solid var(--line); }
-.quant-net-seg { height: 100%; }
-.quant-funds { display: grid; gap: 12px; }
-.quant-fund { border-top: 1px solid var(--line); padding-top: 8px; }
-.quant-fund-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.quant-fund-name { font-weight: 700; font-size: 14.5px; }
-.quant-fund-date { font-size: 13px; color: var(--muted); }
 .quant-fund-flows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
-.quant-flow-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; align-content: start; }
-.quant-flow-list li { font-size: 13.5px; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
-.quant-flow-pct { color: var(--green); font-size: 13px; }
 
 /* ============== TickerDetail + Journal restyle ============== */
 
@@ -1065,25 +1035,6 @@ a.menu-row { text-decoration: none; }
    WATCHLIST / MOVERS / REPORTS screens
    ===================================================================== */
 
-/* --- .avatar-sq: square letter tile (rounded-square variant of
-       .avatar-dot; same --h hue mechanics, set inline from TSX) --- */
-.avatar-sq {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  font: 700 15.5px var(--font-ui);
-  letter-spacing: 0.02em;
-  background: hsl(var(--h, 200) 45% 22%);
-  color: hsl(var(--h, 200) 75% 72%);
-}
-:root[data-theme='light'] .avatar-sq {
-  background: hsl(var(--h, 200) 45% 90%);
-  color: hsl(var(--h, 200) 60% 32%);
-}
-
 /* ---------- TickerRow: T212 instrument row ---------- */
 .shell .card.trow,
 .card.trow {
@@ -1093,25 +1044,6 @@ a.menu-row { text-decoration: none; }
   gap: 12px;
   padding: 15px 14px 15px 16px;
 }
-.trow .trow-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.trow .trow-sym { font-weight: 700; font-size: 16px; letter-spacing: 0.01em; line-height: 1.2; }
-.trow .trow-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.trow .trow-meta .rvol { font-size: 13px; }
-.shell .trow .trow-meta .badge { font-size: 13px; padding: 2px 8px; }
-.trow .trow-prices { text-align: right; min-width: 84px; }
-.trow .trow-prices .price { font-size: 16.5px; font-weight: 700; }
-.trow .trow-chg {
-  display: inline-block;
-  margin-top: 2px;
-  font-family: var(--font-num);
-  font-size: 14.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-  white-space: nowrap;
-}
-.trow .trow-chg.up { color: var(--green); }
-.trow .trow-chg.down { color: var(--red); }
 .trow .trow-remove { margin: 0 -4px 0 -7px; padding: 6px 7px; font-size: 13.5px; line-height: 1; }
 
 /* =====================================================================
@@ -1122,37 +1054,6 @@ a.menu-row { text-decoration: none; }
    used where they must out-specify the .shell surface overrides. Tokens
    only; green/red = market semantics; color-mix carries the tints.
    ===================================================================== */
-
-/* ---- Intel: shared row utilities ---- */
-.intel-meta { color: var(--muted); font-size: 14.5px; text-align: right; }
-.intel-fine { font-size: 13.5px; }
-.perf-row.intel-row-col { flex-direction: column; align-items: stretch; gap: 3px; font-family: var(--font-ui); min-width: 0; }
-.intel-il-head { font-size: 14.5px; }
-.perf-row.intel-alert { font-size: 13.5px; font-family: var(--font-ui); }
-.intel-ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.intel-when { color: var(--faint); font-size: 13px; flex: 0 0 auto; margin-left: 8px; white-space: nowrap; }
-.intel-names { font-size: 13px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.intel-more { margin: 4px 0 8px; }
-
-/* ---- Intel: congress + insider-cluster rows ---- */
-.perf-row.intel-crow { align-items: center; gap: 10px; font-family: var(--font-ui); }
-.intel-crow-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
-.intel-crow-pol { font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.intel-crow-sub { font-size: 13.5px; color: var(--muted); font-weight: 400; }
-.intel-crow-trade { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: 0 0 auto; text-align: right; margin-left: 10px; }
-.intel-crow-deal { font-family: var(--font-num); font-size: 14.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.intel-crow-sym { font-weight: 700; letter-spacing: 0.01em; }
-.intel-crow-when { font-size: 13px; color: var(--faint); }
-.intel-clus-head { font-size: 14.5px; }
-
-/* ---- Intel: honest data-key notice ---- */
-.card.intel-notice { display: flex; align-items: flex-start; gap: 12px; }
-.intel-notice strong { display: block; font-size: 15.5px; margin-bottom: 3px; }
-.intel-notice p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
-.intel-notice code { font-family: var(--font-num); color: var(--text); font-size: 13.5px; }
-
-/* ---- Intel: AI/discovery card tweaks (out-specify .shell .ai-card) ---- */
-.perf-row.intel-wl { border-color: color-mix(in srgb, var(--blue) 50%, var(--line)); }
 
 /* ---- Calendar: grid + day-ledger rows ---- */
 .cal-dow {  }
@@ -1198,55 +1099,6 @@ a.menu-row { text-decoration: none; }
   background-image: var(--card-grad, none);
   text-align: center;
 }
-.app-gate-name {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: 30px;
-  letter-spacing: -0.02em;
-  margin: 0;
-  color: var(--text);
-}
-.app-gate-name span { color: var(--gold); }
-.app-gate-sub { margin: 0 0 6px; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
-.app-gate-form { display: flex; gap: 8px; }
-.app-gate-form input {
-  flex: 1;
-  min-width: 0;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  color: var(--text);
-  font-family: var(--font-num);
-  font-size: 15.5px;
-  outline: none;
-}
-.app-gate-form input:focus { border-color: var(--blue); }
-.app-gate-form input::placeholder { font-family: var(--font-ui); color: var(--faint); }
-.app-gate-unlock {
-  border: none;
-  border-radius: 12px;
-  padding: 0 20px;
-  background: var(--blue);
-  color: #06121a;
-  font-weight: 700;
-  cursor: pointer;
-}
-.app-gate-unlock:disabled { opacity: 0.45; cursor: default; }
-.app-gate-error { margin: 0; color: var(--red); font-size: 13.5px; }
-.app-gate-trial {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 11px 16px;
-  background: transparent;
-  color: var(--text);
-  font-weight: 600;
-  cursor: pointer;
-}
-.app-gate-trial:hover:not(:disabled) { border-color: var(--blue); }
-.app-gate-trial:disabled { opacity: 0.6; cursor: default; }
-.app-gate-site { color: var(--faint); font-size: 13.5px; text-decoration: none; margin-top: 2px; }
-.app-gate-site:hover { color: var(--muted); }
 
 /* 10 — Desk chart wall (Desk.tsx): every board call charted; patterns badged */
 .chart-wall {
@@ -1255,6 +1107,3 @@ a.menu-row { text-decoration: none; }
   gap: 14px;
   align-items: start;
 }
-
-/* universe browser rows reuse .trow — the Add action replaces the ✕ */
-.trow-action { white-space: nowrap; font-size: 13px; padding: 3px 10px; }

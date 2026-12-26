@@ -1,3 +1,4 @@
+import '../../styles/strategy-lab.css'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'wouter'
 import type { EngineLabSnapshot, StrategyObservation } from '../../../shared/engine/strategyLab'

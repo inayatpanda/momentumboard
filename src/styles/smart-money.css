@@ -1,0 +1,25 @@
+/* Only SmartMoneyPanel uses these, so only it loads them. */
+
+.quant-net { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; font-weight: 600; margin-top: 4px; }
+
+.quant-net-num { white-space: nowrap; }
+
+.quant-net-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 6px 0 12px; background: var(--panel); border: 1px solid var(--line); }
+
+.quant-net-seg { height: 100%; }
+
+.quant-funds { display: grid; gap: 12px; }
+
+.quant-fund { border-top: 1px solid var(--line); padding-top: 8px; }
+
+.quant-fund-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+
+.quant-fund-name { font-weight: 700; font-size: 14.5px; }
+
+.quant-fund-date { font-size: 13px; color: var(--muted); }
+
+.quant-flow-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; align-content: start; }
+
+.quant-flow-list li { font-size: 13.5px; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+
+.quant-flow-pct { color: var(--green); font-size: 13px; }

@@ -1,3 +1,4 @@
+import '../../styles/call-card.css'
 import { StockIdentity } from '../../components/StockIdentity'
 // CallCard (plan Task 13) — one board row, the way Today shows it. Reused
 // later by the Board screen (Task 14), so it stays honest about EVERY row

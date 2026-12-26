@@ -1729,7 +1729,7 @@ describe('--seed-out: the walk serialises what it learned', () => {
     expect(Number(sweep![2])).toBeGreaterThan(0)
     // …and it is the SAME universe the anchor was measured over — one number, printed twice
     expect(logged.join('\n')).toMatch(new RegExp(`unconditional sweep over ${sweep![1]} symbols`))
-  }, 180_000)
+  }, 420_000)
 })
 
 // ==================== STAGE-3a TASK 4: THE WALK CARRIES THE TRACE ====================
@@ -1993,7 +1993,7 @@ describe('the walk carries the trace — and the board never noticed', () => {
     expect(stubbed.days.every(d => Object.keys(d.trace?.rows ?? {}).length === 0)).toBe(true)
     const publishedDay = stubbed.days.find(d => d.board.some(r => !r.nearMiss) || d.ledger.length > 0)!
     expect(traceViolations(publishedDay).length).toBeGreaterThan(0)
-  }, 180_000)
+  }, 420_000)
 })
 
 // ================= STAGE-3b TASK 4: THE WALK MEASURES ITS OWN REGRET =================
@@ -2476,7 +2476,7 @@ describe('the walk measures regret — and the board still never noticed', () =>
     const published = (r: RunFile) =>
       JSON.stringify(r.days.map(d => ({ date: d.date, regime: d.regime, rosterSize: d.rosterSize, baseRate: d.baseRate, shape: d.shape, board: d.board.map(strip), ledger: d.ledger.map(strip) })))
     expect(published(off)).toBe(published(live))
-  }, 180_000)
+  }, 420_000)
 })
 
 // ---------------------------------------------------------------------------

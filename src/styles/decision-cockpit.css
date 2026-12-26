@@ -1,0 +1,15 @@
+/* Only DecisionCockpit uses these, so only it loads them. */
+
+.v2 .decision-cockpit-grid {
+  display: grid;
+  grid-template-columns: minmax(100px, .8fr) minmax(220px, 1.8fr) minmax(130px, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.v2 .decision-tile strong.decision-change { font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; }
+
+@media (max-width: 680px) {
+  .v2 .decision-cockpit-grid { grid-template-columns: 1fr 1fr; }
+  .v2 .decision-tile-wide { grid-column: 1 / -1; grid-row: 2; }
+}

@@ -1,0 +1,47 @@
+/* Only ReportHistoryPanel uses these, so only it loads them. */
+
+.intel-meta { color: var(--muted); font-size: 14.5px; text-align: right; }
+
+.intel-fine { font-size: 13.5px; }
+
+.perf-row.intel-row-col { flex-direction: column; align-items: stretch; gap: 3px; font-family: var(--font-ui); min-width: 0; }
+
+.intel-il-head { font-size: 14.5px; }
+
+.perf-row.intel-alert { font-size: 13.5px; font-family: var(--font-ui); }
+
+.intel-ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.intel-when { color: var(--faint); font-size: 13px; flex: 0 0 auto; margin-left: 8px; white-space: nowrap; }
+
+.intel-names { font-size: 13px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+.intel-more { margin: 4px 0 8px; }
+
+.perf-row.intel-crow { align-items: center; gap: 10px; font-family: var(--font-ui); }
+
+.intel-crow-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+
+.intel-crow-pol { font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.intel-crow-sub { font-size: 13.5px; color: var(--muted); font-weight: 400; }
+
+.intel-crow-trade { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: 0 0 auto; text-align: right; margin-left: 10px; }
+
+.intel-crow-deal { font-family: var(--font-num); font-size: 14.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.intel-crow-sym { font-weight: 700; letter-spacing: 0.01em; }
+
+.intel-crow-when { font-size: 13px; color: var(--faint); }
+
+.intel-clus-head { font-size: 14.5px; }
+
+.card.intel-notice { display: flex; align-items: flex-start; gap: 12px; }
+
+.intel-notice strong { display: block; font-size: 15.5px; margin-bottom: 3px; }
+
+.intel-notice p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+
+.intel-notice code { font-family: var(--font-num); color: var(--text); font-size: 13.5px; }
+
+.perf-row.intel-wl { border-color: color-mix(in srgb, var(--blue) 50%, var(--line)); }

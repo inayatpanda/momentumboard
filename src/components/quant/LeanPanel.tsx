@@ -4,6 +4,7 @@
 // so the tilt reads as arithmetic, never as a black box. The tilt % is
 // deliberately capped near 62% — a probabilistic lean, not a promise.
 
+import '../../styles/lean-panel.css'
 import type { EngineData } from '../../lib/api'
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))

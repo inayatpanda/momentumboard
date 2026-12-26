@@ -1,0 +1,86 @@
+/* Only StrategyLabPanel uses these, so only it loads them. */
+
+.v2 .lab2 { margin: 18px 0; }
+
+.v2 .lab2-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+
+.v2 .lab2-title .sec-label { margin: 0; }
+
+.v2 .lab2-title > span { color: var(--text-dim); font-size: 13px; white-space: nowrap; }
+
+.v2 .lab2-intro { margin: 6px 0 10px; }
+
+.v2 .lab2-awaiting { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.v2 .lab2-awaiting span { padding: 5px 8px; border: 1px dashed var(--line-strong); border-radius: 999px; color: var(--text-dim); font-size: 13px; }
+
+.v2 .lab2-sleeves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 0 0 10px; }
+
+.v2 .lab2-sleeve { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 7px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 13px; color: var(--text-dim); }
+
+.v2 .lab2-sleeve > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 700; }
+
+.v2 .lab2-sleeve > .num { grid-column: 1 / -1; }
+
+.v2 .lab2-sleeve-status { border-radius: 999px; padding: 1px 6px;  font-size: 13px;  }
+
+.v2 .lab2-sleeve-status.control { color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+
+.v2 .lab2-sleeve-status.shadow,
+.v2 .lab2-sleeve-status.collecting { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+
+.v2 .lab2-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.v2 .lab2-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+
+.v2 .lab2-filters button { padding: 7px 11px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text-dim); background: var(--card); font: inherit; font-size: 13px; cursor: pointer; }
+
+.v2 .lab2-filters button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+
+.v2 .lab2-filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.v2 a.lab2-card { color: inherit; text-decoration: none; }
+
+.v2 .lab2-card { min-width: 0; padding: 12px; overflow: hidden; }
+
+.v2 .lab2-head { display: flex; align-items: center; gap: 6px; }
+
+.v2 .lab2-sym { font-weight: 800; }
+
+.v2 .lab2-score { margin-left: auto; color: var(--text-dim); font-size: 13px; }
+
+.v2 .lab2-kind { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 7px 0 5px; color: var(--text); font-size: 13.5px; font-weight: 700; }
+
+.v2 .lab2-state { color: var(--text-dim); font-size: 13px; font-weight: 700; letter-spacing: .02em;  text-align: right; }
+
+.v2 .lab2-state.setup { color: var(--good); }
+
+.v2 .lab2-state.avoid { color: var(--bad); }
+
+.v2 .lab2-forecast { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; color: var(--text-dim); font-size: 13px; }
+
+.v2 .lab2-forecast span:last-child { grid-column: 1 / -1; }
+
+.v2 .lab2-forecast span { display: flex; flex-direction: column; gap: 2px; }
+
+.v2 .lab2-forecast b { color: var(--text); font-size: 13.5px; }
+
+.v2 .lab2-levels { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 4px 0 7px; color: var(--text-dim); font-size: 13px; }
+
+.v2 .lab2-levels b { color: var(--text); }
+
+.v2 .lab2-evidence { display: grid; gap: 5px; margin-top: 8px; }
+
+.v2 .lab2-evidence p { margin: 0; color: var(--text-dim); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+
+.v2 .lab2-evidence b { display: block; margin-bottom: 1px; color: var(--text); font-size: 13px; letter-spacing: .035em;  }
+
+.v2 .lab2-foot { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--line); color: var(--text-dim); font-size: 13px; }
+
+.v2 .lab2-provisional { color: var(--warn); }
+
+.v2 .lab2-open { display: block; margin-top: 7px; color: var(--accent); font-size: 13px; font-weight: 700; }
+
+@media (max-width: 420px) {
+  .v2 .lab2-grid { grid-template-columns: 1fr; }
+  .v2 .lab2-sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

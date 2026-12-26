@@ -3,6 +3,7 @@
 // adds/new (green ▲) and exits (red ▼), capped so the card stays scannable. 13F
 // data lags by up to a quarter — the caveat rides at the top, once.
 
+import '../../styles/smart-money.css'
 import type { getSmartMoney } from '../../lib/api'
 
 type SmartMoney = Awaited<ReturnType<typeof getSmartMoney>>

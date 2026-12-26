@@ -20,6 +20,7 @@ import { useWide } from '../lib/useWide'
 import { DataStatus } from './parts/DataStatus'
 import { IntradayFlagsStrip } from './parts/IntradayFlagsStrip'
 import { MarketLight } from './parts/MarketLight'
+import { ChunkRecoveryBoundary } from '../shell/ChunkRecoveryBoundary'
 import { RefreshStrip } from './parts/RefreshStrip'
 import { SessionLine } from './parts/SessionLine'
 import '../styles/home.css'
@@ -97,9 +98,9 @@ export default function Home() {
           <MarketLight blob={blob} />
         </section>
 
-        <Suspense fallback={<div className="home-part"><div className="skeleton" style={{ height: 190 }} /></div>}>
+        <ChunkRecoveryBoundary><Suspense fallback={<div className="home-part"><div className="skeleton" style={{ height: 190 }} /></div>}>
           <HomeBelow slice={slice} nameOf={nameOf} />
-        </Suspense>
+        </Suspense></ChunkRecoveryBoundary>
       </div>
       {sky.marketMove != null && <p className="home-foot">The market is measured by the S&amp;P 500 fund (SPY): {fmtPct(sky.marketMove)} {span.words}. Prices come from the last close, or from today while the market is open.</p>}
     </div>

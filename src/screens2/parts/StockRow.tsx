@@ -1,3 +1,4 @@
+import '../../styles/stock-row.css'
 import { StockIdentity } from '../../components/StockIdentity'
 import { IconClose } from '../../components/ControlIcon'
 // StockRow (plan Task 15) — one watchlist row: avatar, symbol + name, price,

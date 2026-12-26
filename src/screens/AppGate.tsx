@@ -1,3 +1,4 @@
+import '../styles/app-gate.css'
 import { useState } from 'react'
 import { apiUrl, setToken } from '../lib/api'
 import { humanError } from '../lib/format'

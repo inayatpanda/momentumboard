@@ -1,3 +1,4 @@
+import '../styles/intel.css'
 import { DataStatus } from './parts/DataStatus'
 // Intel (plan Task 19; CX-19 — restructured by owner iteration 2) — the news
 // desk, the insider clusters and the congressional filings. This is news's

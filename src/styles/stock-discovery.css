@@ -1,0 +1,29 @@
+/* Only StockDiscovery uses these, so only it loads them. */
+
+.sector-directory-card { padding:18px 14px; display:flex; flex-direction:column; gap:8px; text-align:left; border:1px solid var(--border); border-radius:16px; background:var(--surface-1); color:var(--text); min-height:132px; }
+
+.sector-directory-icon { font-size:26px; color:var(--accent); }
+
+.sector-directory-card strong { font-size:15.5px; }
+
+.sector-directory-card>span:last-child { font-size:13px; color:var(--text-dim); display:flex; justify-content:space-between; }
+
+.discovery-result { display:flex; align-items:center; gap:5px; }
+
+.discovery-result>.stx-row { flex:1; min-width:0; margin:0; }
+
+.discovery-results { display:grid; gap:8px; }
+
+.discovery-add { flex:none; width:36px; height:40px; border:1px solid var(--border); border-radius:12px; font-size:20px; background:transparent; color:var(--accent); }
+
+.discovery-add:disabled { color:var(--text-dim); opacity:.65; }
+
+.discovery-note { margin-top:20px; color:var(--text-dim); font-size:13px; line-height:1.6; }
+
+.discovery-note a { color:var(--accent); }
+
+.discovery-result .spark { display:none; }
+
+@media (min-width:760px) {
+  .sector-directory { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .discovery-results { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; } }

@@ -1,3 +1,4 @@
+import '../../styles/channel-pick.css'
 import { StockIdentity } from '../../components/StockIdentity'
 // ONE ROW, TWO SCREENS — the street's read on a name beside the engine's own.
 //

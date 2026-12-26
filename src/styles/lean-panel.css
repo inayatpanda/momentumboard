@@ -1,0 +1,17 @@
+/* Only LeanPanel uses these, so only it loads them. */
+
+.quant-comps { display: grid; gap: 10px; max-width: 780px; }
+
+.quant-comp-label { font-size: 13.5px; color: var(--muted); }
+
+.quant-comp-val { font-size: 13.5px; text-align: right; }
+
+.quant-div { position: relative; height: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+
+.quant-div-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); transform: translateX(-0.5px); }
+
+.quant-div-fill { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; opacity: 0.85; }
+
+.quant-hero-note { font-size: 13.5px; margin: 14px 0 0; max-width: 780px; line-height: 1.5; }
+
+.quant-hero-analogue { font-size: 13.5px; margin: 6px 0 0; }

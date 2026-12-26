@@ -1,3 +1,4 @@
+import '../../styles/decision-cockpit.css'
 import type { BoardSlice } from '../../lib/apiViews'
 import { shortDateWithWeekday } from '../../lib/format'
 import { boardChangeLine, decisionCockpitRead, type FreshnessState } from '../../lib/decisionCockpit'

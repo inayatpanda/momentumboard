@@ -1,3 +1,4 @@
+import '../styles/stock-page.css'
 import { StockIdentity, useStockName } from '../components/StockIdentity'
 import { StockContextPanel } from './parts/StockContextPanel'
 // StockPage (plan Task 17) — THE journey page: one name, the whole of the

@@ -1,0 +1,50 @@
+/* Only TickerRow uses these, so only it loads them. */
+
+.avatar-sq {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font: 700 15.5px var(--font-ui);
+  letter-spacing: 0.02em;
+  background: hsl(var(--h, 200) 45% 22%);
+  color: hsl(var(--h, 200) 75% 72%);
+}
+
+:root[data-theme='light'] .avatar-sq {
+  background: hsl(var(--h, 200) 45% 90%);
+  color: hsl(var(--h, 200) 60% 32%);
+}
+
+.trow .trow-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.trow .trow-sym { font-weight: 700; font-size: 16px; letter-spacing: 0.01em; line-height: 1.2; }
+
+.trow .trow-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+.trow .trow-meta .rvol { font-size: 13px; }
+
+.shell .trow .trow-meta .badge { font-size: 13px; padding: 2px 8px; }
+
+.trow .trow-prices { text-align: right; min-width: 84px; }
+
+.trow .trow-prices .price { font-size: 16.5px; font-weight: 700; }
+
+.trow .trow-chg {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: var(--font-num);
+  font-size: 14.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  white-space: nowrap;
+}
+
+.trow .trow-chg.up { color: var(--green); }
+
+.trow .trow-chg.down { color: var(--red); }
+
+.trow-action { white-space: nowrap; font-size: 13px; padding: 3px 10px; }

@@ -1,5 +1,5 @@
 import { CAP_COHORT_LABEL, capCohortOf } from '../../shared/engine/capClass'
-import { RUNG_RISK_PCT } from '../../shared/engine/riskLadder'
+import { RUNG_RISK_PCT } from '../../shared/engine/riskRungs'
 import type { EmptySideReason } from '../../shared/engine/types'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

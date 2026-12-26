@@ -7,6 +7,7 @@
 // (the COMBINED rung, computed exactly as before) so every existing app screen that
 // reads riskState.rung keeps working, and ADDS a `cohorts` map.
 
+import { RUNG_RISK_PCT } from './riskRungs'
 import { type CapCohortOrUnknown } from './capClass'
 
 /** One rung ladder — shape unchanged from Phase 1's RiskState, now reused per
@@ -27,7 +28,7 @@ export interface RiskState extends CohortRung {
   directions?: { long: CohortRung; short: CohortRung }
 }
 
-export const RUNG_RISK_PCT = [1.0, 1.25, 1.5, 2.0] as const
+export { RUNG_RISK_PCT }
 
 export interface OutcomeLite {
   hit: boolean

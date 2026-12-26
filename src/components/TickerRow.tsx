@@ -1,3 +1,4 @@
+import '../styles/ticker-row.css'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Quote, SetupKind } from '../../shared/types'
 import { fmtPrice } from '../lib/format'

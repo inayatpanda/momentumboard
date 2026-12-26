@@ -1,3 +1,4 @@
+import '../../styles/stock-discovery.css'
 import { SectorIcon } from '../../components/SectorIcon'
 import { IconCheck, IconPlus } from '../../components/ControlIcon'
 import { useEffect, useState } from 'react'

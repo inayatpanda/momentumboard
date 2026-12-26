@@ -1,3 +1,4 @@
+import '../../styles/social-radar.css'
 import { StockIdentity } from '../../components/StockIdentity'
 import { DataStatus } from './DataStatus'
 import { useMemo, useState } from 'react'

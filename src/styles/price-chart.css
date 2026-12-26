@@ -1,0 +1,71 @@
+/* Only PriceChart uses these, so only it loads them. */
+
+.up-text { color: var(--green); }
+
+.down-text { color: var(--red); }
+
+.chart-legend .lvl-chip { font-variant-numeric: tabular-nums; }
+
+.v2 .chart-box.is-interactive {
+  min-width: 0;
+  padding-top: 10px;
+  overflow: hidden;
+}
+
+.v2 .chart-toolbar,
+.v2 .chart-readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 6px;
+  padding: 0 8px;
+  overflow: visible;
+}
+
+.v2 .chart-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.v2 .chart-toggle button,
+.v2 .chart-tool {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 9px;
+  color: var(--text-dim);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.v2 .chart-toggle button.active {
+  color: var(--text);
+  background: var(--surface-1);
+}
+
+.v2 .chart-tool { border: 1px solid var(--border); }
+
+.v2 .chart-tool.active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-1));
+}
+
+.v2 .chart-readout {
+  gap: 5px 11px;
+  min-height: 25px;
+  padding-top: 8px;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2 .chart-readout b { color: var(--text); font-weight: 650; }

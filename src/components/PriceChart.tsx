@@ -1,3 +1,4 @@
+import '../styles/price-chart.css'
 import { useEffect, useRef, useState } from 'react'
 import { createChart, ColorType, CrosshairMode, type IChartApi, type UTCTimestamp } from 'lightweight-charts'
 import type { Candle } from '../../shared/types'

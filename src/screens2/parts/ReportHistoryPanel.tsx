@@ -1,3 +1,4 @@
+import '../../styles/report-history.css'
 import { QuarterlyFinancialPanel } from './QuarterlyFinancialPanel'
 import { useState } from 'react'
 import type { BusinessHealthSnapshot } from '../../../shared/businessHealth'

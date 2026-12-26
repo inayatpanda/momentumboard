@@ -1,0 +1,84 @@
+/* Only StockPage uses these, so only it loads them. */
+
+.v2 .company-next { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 24px 0; }
+
+.v2 .company-next strong { font-size: 14.5px; }
+
+.v2 .company-next span { color: var(--text-dim); font-size: 13px; line-height: 1.6; }
+
+@media (max-width: 400px) {
+  .v2 .company-next { grid-template-columns: 1fr; } }
+
+.v2 .sp-back{appearance:none;width:34px;height:34px;display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--border);border-radius:11px;background:var(--surface-1);color:var(--text);font-size:20px;line-height:1;cursor:pointer}
+
+.v2 .sp-back:hover{border-color:var(--accent);color:var(--accent)}
+
+.v2 .sp-chart .seg {
+  margin-bottom: 10px;
+}
+
+.v2 .sp-chart .chart-legend {
+  right: 56px;
+}
+
+.v2 .sp-chart-when {
+  margin: -4px 0 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.v2 .sp-chart-skel {
+  height: 260px;
+}
+
+.v2 .sp-filings { margin-top: 18px; }
+
+.v2 .catalyst-filing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.v2 .catalyst-filing span:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+.v2 .catalyst-filing span:last-child { color: var(--text-dim); white-space: nowrap; }
+
+.v2 a.sp-news {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.v2 .sp-news-title {
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.v2 .sp-news-src {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.v2 .ask-open-btn {
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  cursor: pointer;
+  margin-top: 2px;
+}
