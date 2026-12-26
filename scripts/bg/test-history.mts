@@ -38,7 +38,7 @@ for (const sym of ['SPY', ...Object.keys(HISTORY_SECTOR_GROUPS), ...HISTORY_SYMB
   tapes.push(tape)
 }
 const financialPanels = [], financialHashes: string[] = []
-const userAgent = process.env.SEC_USER_AGENT || 'StreetSignal research https://thestreetsignal.rqai.co.uk'
+const userAgent = process.env.SEC_USER_AGENT || 'StreetSignal research hello@rqai.co.uk'
 for (const sym of HISTORY_SYMBOLS) {
   const path = `${dir}/sec-${sym}.json`
   let body: CompanyFacts | null = null

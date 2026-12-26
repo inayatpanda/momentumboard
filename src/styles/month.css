@@ -1,0 +1,62 @@
+/* THE MONTH AHEAD. How far, never which way, so every range has one colour. */
+.v2 .home-month p { margin: 0 0 10px; }
+.v2 .home-month h2 { font-size: 24px; margin: 0 0 10px; }
+.v2 .home-month p strong { font-weight: 720; }
+.v2 .month-list { list-style: none; margin: 14px 0 10px; padding: 0; }
+.v2 .month-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; padding: 9px 0 11px; color: inherit; text-decoration: none; }
+.v2 .month-row strong { font-size: 16px; font-weight: 660; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2 .month-row em { font-style: normal; font-weight: 480; font-size: 14px; color: var(--text-dim); }
+.v2 a.month-row:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.v2 .month-ends { font-size: 15px; white-space: nowrap; }
+.v2 .month-track { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 5px; background: var(--surface-2); }
+.v2 .month-track i { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--water); }
+.v2 .month-track u { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--bg); }
+.v2 .month-market { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+.v2 .month-all { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 650; cursor: pointer; }
+
+.v2 .month p { margin: 0 0 10px; max-width: 62ch; }
+.v2 .month .month-say { font-size: 18px; line-height: 1.4; }
+.v2 .month-two { display: grid; gap: 26px; }
+.v2 .month-two > div { min-width: 0; }
+.v2 .month-fan { margin: 6px 0 14px; }
+.v2 .month-fan figcaption { min-height: 22px; font-size: 14.5px; color: var(--text-dim); }
+.v2 .month-fan svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+.v2 .month-past { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.v2 .month-area { fill: var(--water); fill-opacity: 0.2; }
+.v2 .month-edge { fill: none; stroke: var(--water); stroke-width: 2; stroke-linecap: round; }
+.v2 .month-axis { stroke: var(--border); stroke-width: 1; }
+.v2 .month-cross { stroke: var(--text-dim); stroke-width: 1; }
+.v2 .month-now { fill: var(--text); stroke: var(--surface-1); stroke-width: 2; }
+.v2 .month-end { font: 680 14px Archivo, sans-serif; fill: var(--text); }
+.v2 .month-date { font: 450 13.5px Archivo, sans-serif; fill: var(--text-dim); }
+.v2 .month-limit h3 { font-size: 17px; line-height: 1.3; margin: 0 0 10px; }
+.v2 .month-limit table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.v2 .month-limit th { text-align: left; font-weight: 500; font-size: 14px; color: var(--text-dim); padding: 6px 8px 6px 0; }
+.v2 .month-limit td { padding: 9px 8px 9px 0; border-top: 1px solid var(--border); }
+.v2 .month-limit th:last-child, .v2 .month-limit td:last-child { text-align: right; padding-right: 0; }
+.v2 .month-try { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 16px 0 10px; font-weight: 620; }
+.v2 .month-try input { width: 9.5em; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; font-weight: 500; }
+.v2 .month-limit [role='status'] { min-height: 3em; }
+
+.v2 .tested-list { margin: 4px 0 0; }
+.v2 .tested-list > div { padding: 10px 0; border-top: 1px solid var(--border); }
+.v2 .tested-list dt { font-weight: 640; line-height: 1.35; }
+.v2 .tested-list dd { margin: 2px 0 0; color: var(--text-dim); line-height: 1.4; }
+
+@media (min-width: 900px) {
+  /* a band of its own; the ideas move up beside the market */
+  .v2 .home-grid { grid-auto-flow: dense; }
+  .v2 .home-grid > .home-month { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 44px; }
+  .v2 .home-month .month-bars { grid-column: 1 / -1; grid-row: 2; }
+  .v2 .home-month .month-list { columns: 2; column-gap: 44px; }
+  .v2 .home-month .month-list li { break-inside: avoid; }
+  .v2 .month-two { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 48px; }
+  .v2 .tested { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2 .tested .trial-verdict { font-size: 30px; }
+}
+@media (min-width: 1280px) {
+  .v2 .home-grid > .home-month { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: 4px 52px; }
+  .v2 .home-month .month-bars { grid-column: 2; grid-row: 1 / 3; }
+  .v2 .home-month .month-list { margin-top: 0; }
+}
+@media (min-width: 1320px) { .v2 .tested-list { columns: 2; column-gap: 32px; } .v2 .tested-list > div { break-inside: avoid; } }

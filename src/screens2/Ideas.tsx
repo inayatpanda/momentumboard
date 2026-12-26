@@ -4,6 +4,7 @@ import { Link } from 'wouter'
 import { useSlice } from '../lib/useSlice'
 import { isNewSince, useNoteSeen, useSeenBaseline } from '../lib/lastSeen'
 import { useLiveQuotes } from '../lib/useLiveQuotes'
+import { useOutlook } from '../lib/outlook'
 import { usePullRefresh } from '../lib/usePullRefresh'
 import { getBoardSlice, getTrial } from '../lib/apiViews'
 import type { BoardBlob } from '../lib/apiViews'
@@ -78,6 +79,7 @@ export default function Ideas() {
   const clearedButUnsized = developing.length + watch.length + observations.length > 0
   const liveSyms = [...new Set([...sized, ...rows.filter(r => r.wildcard)].map(r => r.sym))]
   const liveQuotes = useLiveQuotes(liveSyms)
+  const { data: outlook } = useOutlook(sized.map(r => r.sym))
   const seen = useSeenBaseline()
   const boardIsNew = isNewSince(blob?.generatedAt, seen?.boardGeneratedAt ?? null)
   useNoteSeen({ boardGeneratedAt: blob?.generatedAt ?? null })
@@ -134,7 +136,7 @@ export default function Ideas() {
         {error && blob === null ? null : data && blob === null ? <p className="research-empty">{NO_BOARD_YET}</p>
           : blob === null ? <div aria-label="Loading board"><div className="skeleton" style={{ height: 118, marginBottom: 10 }} /><div className="skeleton" style={{ height: 118 }} /></div>
           : sized.length === 0 ? <p className="research-empty">{clearedButUnsized ? NO_SIZED_NO_ROUTE : NO_SIZED_TODAY}</p>
-          : <div className={`today-cards${mobile ? ' brief-call-list' : ''}`}>{sized.map(row => <CallCard key={row.id} row={row} quote={liveQuotes[row.sym]} compact={mobile} trial={trial.data} />)}</div>}
+          : <div className={`today-cards${mobile ? ' brief-call-list' : ''}`}>{sized.map(row => <CallCard key={row.id} row={row} quote={liveQuotes[row.sym]} compact={mobile} trial={trial.data} outlook={outlook?.rows[row.sym]} />)}</div>}
         {mobile && blob && sized.length === 0 && <button type="button" className="brief-research-link" onClick={() => setView('research')}>Explore research ideas <span aria-hidden="true">→</span><small>Price falls, short-term ideas and the reasons behind them</small></button>}
         {withdrawn.length > 0 && <ul className="ideas-off" aria-label="Taken off the list">{withdrawn.map(p => <li key={p.id}><Link href={`/stock/${p.sym}`}>{p.name ?? p.sym}</Link> was taken off the list. {p.staleReason}.</li>)}</ul>}
         <IntradayFlagsStrip blob={data?.intradayFlags ?? null} />

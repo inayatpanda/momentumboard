@@ -36,6 +36,7 @@ import { LedgerDayCards } from './parts/LedgerDayCards'
 import { Regrets } from './parts/Regrets'
 import { WILDCARD_LABEL, WILDCARD_WARNING } from '../../shared/engine/voice'
 import { PaperBookPanel } from './parts/PaperBookPanel'
+import { TestedPanel } from './parts/TestedPanel'
 import { TrialPanel } from './parts/TrialPanel'
 
 const LEDGER_DAYS = 30
@@ -316,6 +317,7 @@ export default function Record() {
     <div className="rec2">
       <h1>Results</h1><p className="cc-reason">Every idea is marked against the US market about a month later. For longer tests of whole strategies, open <Link href="/ideas?view=strategies">Compare strategies with the market</Link>.</p>
       <TrialPanel full ordinary={learning?.calibration?.referenceBase} trial={trial.data} error={trial.error} refresh={trial.refresh} refreshing={trial.refreshing} />
+      <TestedPanel />
       <div className="rec-halves"><div>
       {learning == null ? (
         <DataStatus label="Results" error={learningError} refresh={learningRefresh} refreshing={learningRefreshing} />

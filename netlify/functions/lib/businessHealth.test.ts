@@ -294,7 +294,7 @@ describe('reported business health', () => {
     vi.stubEnv('SEC_USER_AGENT', '')
     try {
       expect((await fetchBusinessHealth('TEST', fetcher as typeof fetch, NOW)).metrics.freeCashFlow).toBe(90)
-      expect(new Headers(fetcher.mock.calls.at(-1)![1]?.headers).get('User-Agent')).toContain('StreetSignal research https://')
+      expect(new Headers(fetcher.mock.calls.at(-1)![1]?.headers).get('User-Agent')).toBe('StreetSignal research hello@rqai.co.uk')
     } finally { vi.unstubAllEnvs() }
     expect((await fetchBusinessHealth('TEST', async () => new Response('', { status: 503 }), NOW)).status).toBe('unavailable')
     expect((await fetchBusinessHealth('VOD.L', fetcher as typeof fetch, NOW)).status).toBe('unavailable')

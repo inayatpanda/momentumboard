@@ -13,6 +13,8 @@ import { StockIdentity } from '../../components/StockIdentity'
 import { Link } from 'wouter'
 import type { EnginePrediction } from '../../lib/api'
 import type { TrialRecord } from '../../lib/apiViews'
+import type { ShareOutlook } from '../../../shared/engine/outlook'
+import { ideaMovement } from '../../lib/outlook'
 import { realOdds, spentReason } from '../../lib/trial'
 import '../../styles/trial.css'
 import { rowKind, unsizedReason } from '../../lib/boardTaxonomy'
@@ -109,6 +111,7 @@ export function CallCard({
   now,
   compact = false,
   trial,
+  outlook,
 }: {
   row: EnginePrediction
   spark?: number[]
@@ -121,10 +124,13 @@ export function CallCard({
   compact?: boolean
   /** The trial record, for what odds like these have really been worth. */
   trial?: TrialRecord | null
+  /** How far this share may move in a month, for what ordinary movement does to the two levels. */
+  outlook?: ShareOutlook | null
 }) {
   const kind = rowKind(row)
   const sized = kind === 'sized-live'
   const spent = row.staleReason ?? spentReason(row, quote && !quote.stale ? quote.price : null)
+  const ordinary = sized && !spent ? ideaMovement(row, outlook) : null
   const pct = Math.round(row.probability * 100)
   // composite is signed and effectively unbounded past the grade bar; the bar
   // is decoration, not a measurement, so it clamps rather than overflows.
@@ -147,6 +153,7 @@ export function CallCard({
       {row.wildcard && <span className="brief-call-warning">{WILDCARD_WARNING}</span>}
       {spent && <span className="cc-spent">{spent}</span>}
       {sized && <OddsLine row={row} trial={trial} />}
+      {ordinary && <span className="cc-odds">{ordinary}</span>}
       <span className="brief-call-open">View idea <span aria-hidden="true">↗</span></span>
     </Link>
   }
@@ -171,6 +178,7 @@ export function CallCard({
       {!sized && !row.staleReason && <p className="cc-reason">{unsizedReason(kind, row.belowBase)}</p>}
       {spent && <p className="cc-spent">{spent}</p>}
       {sized && <OddsLine row={row} trial={trial} />}
+      {ordinary && <p className="cc-odds">{ordinary}</p>}
       {row.wildcard && <p className="cc-wildcard">{WILDCARD_WARNING}</p>}
       <details className="company-detail"><summary>See the evidence</summary>
       <div className="convbar">

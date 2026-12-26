@@ -49,6 +49,17 @@ if (missingPreload.length) {
   if (enforce) process.exit(1)
 }
 
+// Today must work offline, its lower half included: that file and everything it
+// imports has to be in the service worker's list (vite.config.ts, globPatterns).
+const sw = readFileSync(join(DIST, 'sw.js'), 'utf8')
+const need = rows.filter(r => /^HomeBelow-.*\.js$/.test(r.f)).map(r => r.f)
+for (const f of need) for (const [, dep] of readFileSync(join(DIST, 'assets', f), 'utf8').matchAll(/(?:from|import)\s*"\.\/([^"]+)"/g)) if (!need.includes(dep)) need.push(dep)
+const notKept = need.filter(f => !sw.includes(f))
+if (!need.length || notKept.length) {
+  console.error(`  ✗ Today would not work offline: ${notKept.join(', ') || 'its lower half was not found'} ${need.length ? 'not kept by the service worker' : ''}`)
+  if (enforce) process.exit(1)
+}
+
 if (total > HARD) {
   console.error(`  ✗ initial closure ${(total / 1024).toFixed(1)} KB exceeds the ${HARD / 1024} KB hard budget`)
   if (enforce) process.exit(1)

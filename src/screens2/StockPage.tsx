@@ -52,6 +52,7 @@ import { StrategyGlance } from './parts/StrategyGlance'
 import { WatchStockButton } from './parts/WatchStockButton'
 import '../styles/dossier.css'
 
+const StockMonth = lazy(() => import('./parts/StockMonth'))
 const PerformanceComparison = lazy(() => import('./parts/PerformanceComparison'))
 const PriceChart = lazy(() => import('../components/PriceChart').then(m => ({ default: m.PriceChart })))
 const RsiChart = lazy(() => import('../components/RsiChart').then(m => ({ default: m.RsiChart })))
@@ -293,6 +294,9 @@ export default function StockPage({ sym }: { sym: string }) {
           <div className="skeleton sp-chart-skel" />
         )}
       </section>
+
+      {/* how far it may move in the next month, never which way */}
+      <Suspense fallback={<div className="skeleton sp-chart-skel" />}><StockMonth key={sym} sym={sym} currency={quote?.currency} /></Suspense>
 
       <div id={`${sym}-thesis`} className="dossier-section">
       {journey == null && journeyError ? (

@@ -682,6 +682,12 @@ export default async (req: Request) => {
     }
     if (view === 'paper-book') return json(await viewPaperBook())
     if (view === 'trial') return json(await viewTrial())
+    if (view === 'outlook-record') return json(await (await import('./lib/outlook')).readTally(blobAppStore))
+    if (view === 'outlook') {
+      const symbols = [...new Set((url.searchParams.get('symbols') ?? '').toUpperCase().split(',').filter(Boolean))]
+      if (symbols.length > 100 || symbols.some(sym => !SYM_RE.test(sym))) return json({ error: 'bad symbols' }, 400)
+      return json(await (await import('./lib/outlook')).readOutlook(blobAppStore, symbols, Math.floor(Date.now() / 1000)))
+    }
     return json({ error: 'unknown view' }, 400)
   }
 

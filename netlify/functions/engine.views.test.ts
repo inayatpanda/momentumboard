@@ -60,6 +60,17 @@ describe('engine ?view= slices', () => {
     for (const token of ['admin-master', 'user-key-1', free]) expect((await body(await handler(req('?view=trial', token)))).data).toEqual(record)
   })
 
+  it('?view=outlook gives every reader the stored ranges, and refuses a bad list', async () => {
+    const row = { sym: 'MSFT', asOf: '2026-12-24', price: 100, low: 90, high: 111, move: 0.08, inTen: 8, due: null, results: null, beta: 1 }
+    const market = { asOf: '2026-12-24', price: 7430, low: 7140, high: 7760, move: 0.034 }
+    await seed('outlook', { version: 'outlook-v1', generatedAt: Math.floor(Date.now() / 1000), market, rows: { MSFT: row } })
+    for (const token of ['admin-master', 'user-key-1', await issueFreeDeviceToken('admin-master')])
+      expect((await body(await handler(req('?view=outlook&symbols=msft,BTC-USD,MSFT', token)))).data).toEqual({ market, rows: { MSFT: row }, none: { 'BTC-USD': 'coin' }, waiting: [] })
+    expect((await handler(req('?view=outlook&symbols=BAD%20SYM'))).status).toBe(400)
+    expect((await body(await handler(req('?view=outlook-record')))).data).toMatchObject({ n: 0, since: null })
+    expect((await handler(new Request('https://x/api/engine?view=outlook&symbols=MSFT'))).status).toBe(401)
+  })
+
   it('serves only requested stock contexts and the same context on the stock journey', async () => {
     const context = { symbol: 'MSFT', status: 'mixed', summary: 'Signals differ.' }
     await seed('engine-stock-contexts', { generatedAt: 123, items: { MSFT: context, OTHER: { symbol: 'OTHER' } } })

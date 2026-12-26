@@ -1,5 +1,5 @@
 // The lower half of Today, in its own file so the skyline never waits for it:
-// the ideas on trial with their true record, this morning's report, the news.
+// how far things may move this month, the ideas on trial with their true record, this morning's report, the news.
 
 import { useMemo } from 'react'
 import { Link } from 'wouter'
@@ -10,6 +10,7 @@ import { readLead } from '../../lib/reportLead'
 import { trialVerdict } from '../../lib/trial'
 import { useSlice } from '../../lib/useSlice'
 import { EventRadarStrip } from './EventRadarStrip'
+import MonthAhead from './MonthAhead'
 import { TodayHeadlines } from './TodayHeadlines'
 
 export default function HomeBelow({ slice, nameOf }: { slice: Awaited<ReturnType<typeof getBoardSlice>> | null | undefined; nameOf: (symbol: string) => string }) {
@@ -19,6 +20,8 @@ export default function HomeBelow({ slice, nameOf }: { slice: Awaited<ReturnType
   const blob = slice?.board ?? null, sized = splitBoardRows(blob?.board ?? []).sized
   return (
     <>
+      <MonthAhead nameOf={nameOf} light={blob?.regime} />
+
       <section className="home-part">
         <h2>Ideas on trial</h2>
         {trial && <p>{trialVerdict(trial).text}</p>}

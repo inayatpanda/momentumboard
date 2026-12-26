@@ -68,6 +68,13 @@ export default async (req: Request) => {
     } catch (e) {
       console.error('OPEN-TRACE failed:', e)
     }
+    // the month ahead (?view=outlook): how far each share may move, never which way — fail-soft
+    try {
+      const { refreshOutlook } = await import('./lib/outlook')
+      console.log('OUTLOOK:', await refreshOutlook(blobAppStore, deps.candles, nowSec))
+    } catch (e) {
+      console.error('OUTLOOK failed:', e)
+    }
     console.log('PREDICT: graded', graded, '| board', boardSize, '| roster', rosterSize, '| holdings', holdingsCount, '| regime', built.regime)
     await writeStatus('completed', { completedAt: Math.floor(Date.now() / 1000), graded, boardSize, rosterSize, holdingsCount, regime: built.regime })
   } catch (e) {
