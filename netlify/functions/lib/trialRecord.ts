@@ -26,8 +26,11 @@ export interface TrialRecord {
   spyMonths: { month: string; returnPct: number }[]
   /** what `beat` means, in the reader's words */
   beatMeans: string
-  /** the first day counted in `bands`: when the present version of the engine began */
+  /** the first day counted in `bands`: when the present version of the engine
+   * began. Null when the count was cut short and that day is not known. */
   bandsSince: string | null
+  /** every idea of the present engine is in `bands`. A record without this was cut short. */
+  whole?: true
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10
@@ -89,7 +92,8 @@ export async function computeTrialRecord(store: AppStore, spy: readonly Candle[]
     store.read<string[]>('predictions-index'),
   ])
   // An idea is marked 21 sessions after it is made, so nothing newer than four weeks can count.
-  const old = (index ?? []).filter(d => d <= iso(nowSec - 28 * 86_400)).reverse().slice(0, limits.maxDays ?? 250)
+  const due = (index ?? []).filter(d => d <= iso(nowSec - 28 * 86_400)).reverse(), old = due.slice(0, limits.maxDays ?? 250)
+  let whole = old.length === due.length
   const rows: Prediction[] = []
   let since: string | null = null
   for (let i = 0; i < old.length; i += 8) {
@@ -100,7 +104,7 @@ export async function computeTrialRecord(store: AppStore, spy: readonly Candle[]
     mine.forEach((d, j) => { if (d.length) since = dates[j] })
     rows.push(...mine.flat())
     // Newest first: once whole weeks carry only an older engine, everything before them does too.
-    if (days.some(d => d?.length) && !mine.some(d => d.length)) break
+    if (days.some(d => d?.length) && !mine.some(d => d.length)) { whole = true; break }
   }
   const live = card?.lifetime?.live
   const graded = live?.graded ?? 0
@@ -112,7 +116,8 @@ export async function computeTrialRecord(store: AppStore, spy: readonly Candle[]
     book,
     spyMonths: marketMonths(spy, [...book.months.map(m => m.month), ...(book.current ? [book.current.month] : [])]),
     beatMeans: BEAT_MEANS,
-    bandsSince: since,
+    bandsSince: whole ? since : null,
+    ...(whole ? { whole } : {}),
   }
 }
 
@@ -126,10 +131,10 @@ export async function storeTrialRecord(store: AppStore, spy: readonly Candle[], 
 /** For a reader: the stored record, or work it out once if there is none yet. */
 export async function readTrialRecord(store: AppStore, spy: () => Promise<Candle[] | null>, nowSec: number): Promise<TrialRecord | null> {
   const stored = await store.read<TrialRecord>(TRIAL_KEY)
-  if (stored?.live && stored.book) return stored
-  // 28 days of ideas and a handful of other reads stay inside one request's allowance
-  const record = await computeTrialRecord(store, (await spy().catch(() => null)) ?? [], nowSec, { maxDays: 28, deadlineMs: Date.now() + 8_000 })
-  if (record?.live.graded && record.spyMonths.length) await store.write(TRIAL_KEY, record).catch(() => {})
+  if (stored?.live && stored.book && stored.whole) return stored
+  // 36 days of ideas and a handful of other reads stay inside one request's allowance
+  const record = await computeTrialRecord(store, (await spy().catch(() => null)) ?? [], nowSec, { maxDays: 36, deadlineMs: Date.now() + 8_000 })
+  if (record?.whole && record.live.graded && record.spyMonths.length) await store.write(TRIAL_KEY, record).catch(() => {})
   return record
 }
 

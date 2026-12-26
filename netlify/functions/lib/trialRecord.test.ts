@@ -39,6 +39,7 @@ describe('the honest record', () => {
       spyMonths: [{ month: '2026-10', returnPct: 10 }, { month: '2026-11', returnPct: -10 }, { month: '2026-12', returnPct: 10 }],
       beatMeans: expect.stringContaining('at least 1 point'),
       bandsSince: '2026-10-20',
+      whole: true,
     })
   })
   it('puts a stated 35 per cent in the band that starts there', () => {
@@ -62,6 +63,20 @@ describe('the honest record', () => {
     expect(await store.read(TRIAL_KEY)).toBeNull()
     await storeTrialRecord(store, SPY, NOW)
     expect(await store.read(TRIAL_KEY)).toMatchObject({ live: { graded: 794 } })
+  })
+  it('keeps a count that was cut short to itself: no start day, and never stored', async () => {
+    const store = await seeded()
+    const days = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10))
+    await store.write('predictions-index', days)
+    for (const d of days) await store.write(`predictions:${d}`, [call(0.4, true)])
+    const part = await readTrialRecord(store, async () => SPY, NOW)
+    expect(part).toMatchObject({ live: { graded: 794 }, bandsSince: null })
+    expect(part?.whole).toBeUndefined()
+    expect(await store.read(TRIAL_KEY)).toBeNull()
+    expect(await storeTrialRecord(store, SPY, NOW)).toMatchObject({ bandsSince: '2026-10-01', whole: true })
+    // one stored by the first release, before it knew the difference, is worked out again
+    await store.write(TRIAL_KEY, { ...part, bandsSince: '2026-10-22' })
+    expect((await readTrialRecord(store, async () => SPY, NOW))?.bandsSince).toBeNull()
   })
   it('says it in one plain sentence, once there is enough to say', () => {
     expect(recordSentence({ live: { graded: 794, beat: 302, avgExcessPct: -1.3 } })).toBe('Record so far: 302 of 794 ideas beat the market by at least 1 point without hitting their loss limit.')
