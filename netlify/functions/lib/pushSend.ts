@@ -12,7 +12,7 @@ export async function sendPushAll(store: AppStore, env: VapidEnv, payload: { tit
   const subs = (await store.read<PushSub[]>('push-subs')) ?? []
   if (!subs.length) return 0
   const webpush = (await import('web-push')).default
-  webpush.setVapidDetails('mailto:inayatc2002@gmail.com', env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY)
+  webpush.setVapidDetails('mailto:hello@rqai.co.uk', env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY)
   const gone: string[] = []
   let sent = 0
   await Promise.all(

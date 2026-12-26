@@ -2,7 +2,7 @@
 // so this is CONTEXT (what proven allocators accumulated), never timing.
 import type { SmartMoneyInput } from '../../../shared/engine/factors'
 
-const UA = { 'User-Agent': 'MomentumBoard research inayatc2002@gmail.com' }
+const UA = { 'User-Agent': 'MomentumBoard research hello@rqai.co.uk' }
 
 // CIKs verified against data.sec.gov/submissions on 2026-07-10, roster growth
 // re-verified 2026-07-15 — every entry below has current 13F-HR filings

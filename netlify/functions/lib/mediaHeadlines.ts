@@ -41,7 +41,7 @@ async function fetchOneFeed(source: string, url: string, nowSec: number, fetchFn
     // and then stall its body; an abort-ignoring transport must still not hang.
     const xml = await Promise.race([
       (async () => {
-        const response = await fetchFn(url, { headers: { 'user-agent': 'StreetSignal research inayatc2002@gmail.com' }, signal: controller.signal })
+        const response = await fetchFn(url, { headers: { 'user-agent': 'StreetSignal research hello@rqai.co.uk' }, signal: controller.signal })
         if (!response.ok) throw new Error('media-feed-http-error')
         return response.text()
       })(),
